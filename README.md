@@ -33,7 +33,7 @@
 Check the **[Releases](https://github.com/pokeheadroom/thorium-reader/releases)** page for prebuilt Windows x64 binaries (unsigned local builds):
 
 - **Windows Installer (`.exe`):** `Thorium-3.6.0-beta.1-x64.exe` — Standard NSIS installer.
-- **Windows Portable (`.zip`):** `Thorium-3.6.0-beta.1-win.zip` — Extract anywhere and run `Thorium.exe` (no installer required).
+- **Windows Portable (`.zip`):** `Thorium-3.6.0-beta.1-win-portable.zip` — Extract anywhere and run `Thorium.exe` (no installer required).
 - **Checksums:** `SHA256SUMS.txt` is attached to each release.
 
 ## Attribution & Referenced Repositories
