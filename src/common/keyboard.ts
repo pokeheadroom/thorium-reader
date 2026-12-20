@@ -178,6 +178,23 @@ const _defaults_ = {
         scope: ["reader"],
     } satisfies TKeyboardShortcutFull,
 
+    ToggleFixationReading: {
+        meta: false,
+        alt: true,
+        control: false,
+        shift: true,
+        key: "KeyG",
+        scope: ["reader"],
+    } satisfies TKeyboardShortcutFull,
+    ToggleRsvpReading: {
+        meta: false,
+        alt: true,
+        control: false,
+        shift: true,
+        key: "KeyR",
+        scope: ["reader"],
+    } satisfies TKeyboardShortcutFull,
+
     ToggleReaderFullscreen: {
         meta: false,
         alt: false,

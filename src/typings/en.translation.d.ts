@@ -2389,6 +2389,39 @@ declare namespace typed_i18n {
       readonly "saveDetails": string
     },
     readonly "preview": string,
+    readonly "readingAssistance": {
+      readonly "fixation": {
+        readonly "enable": string,
+        readonly "enableDescription": string,
+        readonly "opacity": string,
+        readonly "saccade": string,
+        readonly "strength": string,
+        readonly "title": string
+      },
+      readonly "rsvp": {
+        readonly "chunkSize": string,
+        readonly "close": string,
+        readonly "empty": string,
+        readonly "estimatedRemaining": string,
+        readonly "loading": string,
+        readonly "nextSentence": string,
+        readonly "open": string,
+        readonly "orpHighlight": string,
+        readonly "pause": string,
+        readonly "play": string,
+        readonly "prevSentence": string,
+        readonly "progress": string,
+        readonly "punctuationDelay": string,
+        readonly "shortcutsHint": string,
+        readonly "speedDown": string,
+        readonly "speedUp": string,
+        readonly "syncOnClose": string,
+        readonly "title": string,
+        readonly "wpm": string,
+        readonly "wpmValue": string
+      },
+      readonly "title": string
+    },
     readonly "reduceFontSize": string,
     readonly "reduceMotion": string,
     readonly "scrolled": string,
@@ -2807,6 +2840,39 @@ declare namespace typed_i18n {
     readonly "saveDetails": string
   },
   readonly "preview": string,
+  readonly "readingAssistance": {
+    readonly "fixation": {
+      readonly "enable": string,
+      readonly "enableDescription": string,
+      readonly "opacity": string,
+      readonly "saccade": string,
+      readonly "strength": string,
+      readonly "title": string
+    },
+    readonly "rsvp": {
+      readonly "chunkSize": string,
+      readonly "close": string,
+      readonly "empty": string,
+      readonly "estimatedRemaining": string,
+      readonly "loading": string,
+      readonly "nextSentence": string,
+      readonly "open": string,
+      readonly "orpHighlight": string,
+      readonly "pause": string,
+      readonly "play": string,
+      readonly "prevSentence": string,
+      readonly "progress": string,
+      readonly "punctuationDelay": string,
+      readonly "shortcutsHint": string,
+      readonly "speedDown": string,
+      readonly "speedUp": string,
+      readonly "syncOnClose": string,
+      readonly "title": string,
+      readonly "wpm": string,
+      readonly "wpmValue": string
+    },
+    readonly "title": string
+  },
   readonly "reduceFontSize": string,
   readonly "reduceMotion": string,
   readonly "scrolled": string,
@@ -2908,6 +2974,96 @@ declare namespace typed_i18n {
   (_: "reader.settings.preset.save", __?: {}): string;
   (_: "reader.settings.preset.saveDetails", __?: {}): string;
   (_: "reader.settings.preview", __?: {}): string;
+  (_: "reader.settings.readingAssistance", __?: {}): {
+  readonly "fixation": {
+    readonly "enable": string,
+    readonly "enableDescription": string,
+    readonly "opacity": string,
+    readonly "saccade": string,
+    readonly "strength": string,
+    readonly "title": string
+  },
+  readonly "rsvp": {
+    readonly "chunkSize": string,
+    readonly "close": string,
+    readonly "empty": string,
+    readonly "estimatedRemaining": string,
+    readonly "loading": string,
+    readonly "nextSentence": string,
+    readonly "open": string,
+    readonly "orpHighlight": string,
+    readonly "pause": string,
+    readonly "play": string,
+    readonly "prevSentence": string,
+    readonly "progress": string,
+    readonly "punctuationDelay": string,
+    readonly "shortcutsHint": string,
+    readonly "speedDown": string,
+    readonly "speedUp": string,
+    readonly "syncOnClose": string,
+    readonly "title": string,
+    readonly "wpm": string,
+    readonly "wpmValue": string
+  },
+  readonly "title": string
+};
+  (_: "reader.settings.readingAssistance.fixation", __?: {}): {
+  readonly "enable": string,
+  readonly "enableDescription": string,
+  readonly "opacity": string,
+  readonly "saccade": string,
+  readonly "strength": string,
+  readonly "title": string
+};
+  (_: "reader.settings.readingAssistance.fixation.enable", __?: {}): string;
+  (_: "reader.settings.readingAssistance.fixation.enableDescription", __?: {}): string;
+  (_: "reader.settings.readingAssistance.fixation.opacity", __?: {}): string;
+  (_: "reader.settings.readingAssistance.fixation.saccade", __?: {}): string;
+  (_: "reader.settings.readingAssistance.fixation.strength", __?: {}): string;
+  (_: "reader.settings.readingAssistance.fixation.title", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp", __?: {}): {
+  readonly "chunkSize": string,
+  readonly "close": string,
+  readonly "empty": string,
+  readonly "estimatedRemaining": string,
+  readonly "loading": string,
+  readonly "nextSentence": string,
+  readonly "open": string,
+  readonly "orpHighlight": string,
+  readonly "pause": string,
+  readonly "play": string,
+  readonly "prevSentence": string,
+  readonly "progress": string,
+  readonly "punctuationDelay": string,
+  readonly "shortcutsHint": string,
+  readonly "speedDown": string,
+  readonly "speedUp": string,
+  readonly "syncOnClose": string,
+  readonly "title": string,
+  readonly "wpm": string,
+  readonly "wpmValue": string
+};
+  (_: "reader.settings.readingAssistance.rsvp.chunkSize", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.close", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.empty", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.estimatedRemaining", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.loading", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.nextSentence", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.open", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.orpHighlight", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.pause", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.play", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.prevSentence", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.progress", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.punctuationDelay", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.shortcutsHint", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.speedDown", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.speedUp", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.syncOnClose", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.title", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.wpm", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.wpmValue", __?: {}): string;
+  (_: "reader.settings.readingAssistance.title", __?: {}): string;
   (_: "reader.settings.reduceFontSize", __?: {}): string;
   (_: "reader.settings.reduceMotion", __?: {}): string;
   (_: "reader.settings.scrolled", __?: {}): string;
@@ -3230,11 +3386,19 @@ declare namespace typed_i18n {
         readonly "description": string,
         readonly "name": string
       },
+      readonly "ToggleFixationReading": {
+        readonly "description": string,
+        readonly "name": string
+      },
       readonly "ToggleReaderFullscreen": {
         readonly "description": string,
         readonly "name": string
       },
       readonly "ToggleReaderZenMode": {
+        readonly "description": string,
+        readonly "name": string
+      },
+      readonly "ToggleRsvpReading": {
         readonly "description": string,
         readonly "name": string
       },
@@ -3645,11 +3809,19 @@ declare namespace typed_i18n {
       readonly "description": string,
       readonly "name": string
     },
+    readonly "ToggleFixationReading": {
+      readonly "description": string,
+      readonly "name": string
+    },
     readonly "ToggleReaderFullscreen": {
       readonly "description": string,
       readonly "name": string
     },
     readonly "ToggleReaderZenMode": {
+      readonly "description": string,
+      readonly "name": string
+    },
+    readonly "ToggleRsvpReading": {
       readonly "description": string,
       readonly "name": string
     },
@@ -3900,11 +4072,19 @@ declare namespace typed_i18n {
     readonly "description": string,
     readonly "name": string
   },
+  readonly "ToggleFixationReading": {
+    readonly "description": string,
+    readonly "name": string
+  },
   readonly "ToggleReaderFullscreen": {
     readonly "description": string,
     readonly "name": string
   },
   readonly "ToggleReaderZenMode": {
+    readonly "description": string,
+    readonly "name": string
+  },
+  readonly "ToggleRsvpReading": {
     readonly "description": string,
     readonly "name": string
   },
@@ -4084,12 +4264,18 @@ declare namespace typed_i18n {
   (_: "settings.keyboard.list.ToggleBookmark", __?: {}): { readonly "description": string, readonly "name": string };
   (_: "settings.keyboard.list.ToggleBookmark.description", __?: {}): string;
   (_: "settings.keyboard.list.ToggleBookmark.name", __?: {}): string;
+  (_: "settings.keyboard.list.ToggleFixationReading", __?: {}): { readonly "description": string, readonly "name": string };
+  (_: "settings.keyboard.list.ToggleFixationReading.description", __?: {}): string;
+  (_: "settings.keyboard.list.ToggleFixationReading.name", __?: {}): string;
   (_: "settings.keyboard.list.ToggleReaderFullscreen", __?: {}): { readonly "description": string, readonly "name": string };
   (_: "settings.keyboard.list.ToggleReaderFullscreen.description", __?: {}): string;
   (_: "settings.keyboard.list.ToggleReaderFullscreen.name", __?: {}): string;
   (_: "settings.keyboard.list.ToggleReaderZenMode", __?: {}): { readonly "description": string, readonly "name": string };
   (_: "settings.keyboard.list.ToggleReaderZenMode.description", __?: {}): string;
   (_: "settings.keyboard.list.ToggleReaderZenMode.name", __?: {}): string;
+  (_: "settings.keyboard.list.ToggleRsvpReading", __?: {}): { readonly "description": string, readonly "name": string };
+  (_: "settings.keyboard.list.ToggleRsvpReading.description", __?: {}): string;
+  (_: "settings.keyboard.list.ToggleRsvpReading.name", __?: {}): string;
   (_: "settings.keyboard.list.ToggleScreenReaderOptimize", __?: {}): { readonly "description": string, readonly "name": string };
   (_: "settings.keyboard.list.ToggleScreenReaderOptimize.description", __?: {}): string;
   (_: "settings.keyboard.list.ToggleScreenReaderOptimize.name", __?: {}): string;

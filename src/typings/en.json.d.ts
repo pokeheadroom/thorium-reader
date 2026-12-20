@@ -1049,6 +1049,39 @@ declare const data = {
         "saveDetails": ""
       },
       "preview": "",
+      "readingAssistance": {
+        "fixation": {
+          "enable": "",
+          "enableDescription": "",
+          "opacity": "",
+          "saccade": "",
+          "strength": "",
+          "title": ""
+        },
+        "rsvp": {
+          "chunkSize": "",
+          "close": "",
+          "empty": "",
+          "estimatedRemaining": "{{time}}",
+          "loading": "",
+          "nextSentence": "",
+          "open": "",
+          "orpHighlight": "",
+          "pause": "",
+          "play": "",
+          "prevSentence": "",
+          "progress": "{{current}}{{total}}",
+          "punctuationDelay": "",
+          "shortcutsHint": "",
+          "speedDown": "",
+          "speedUp": "",
+          "syncOnClose": "",
+          "title": "",
+          "wpm": "",
+          "wpmValue": "{{wpm}}"
+        },
+        "title": ""
+      },
       "reduceFontSize": "",
       "reduceMotion": "",
       "scrolled": "",
@@ -1344,11 +1377,19 @@ declare const data = {
           "description": "",
           "name": ""
         },
+        "ToggleFixationReading": {
+          "description": "",
+          "name": ""
+        },
         "ToggleReaderFullscreen": {
           "description": "",
           "name": ""
         },
         "ToggleReaderZenMode": {
+          "description": "",
+          "name": ""
+        },
+        "ToggleRsvpReading": {
           "description": "",
           "name": ""
         },

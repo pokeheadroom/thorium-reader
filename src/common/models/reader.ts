@@ -126,7 +126,18 @@ export interface IAnnotationReaderConfigState {
     annotation_defaultDrawView: TDrawView;
 }
 
-export interface ReaderConfig extends ReaderConfigStrings, ReaderConfigBooleans, IAnnotationReaderConfigState, IReaderConfigSettingsMenuState, ReaderTTSMediaOverlay {
+export interface ReaderConfigReadingAssistance {
+    fixationReading: boolean;
+    fixationStrength: number;
+    fixationSaccade: number;
+    fixationOpacity: number;
+    rsvpWpm: number;
+    rsvpChunkSize: number;
+    rsvpOrpHighlight: boolean;
+    rsvpPunctuationDelay: boolean;
+}
+
+export interface ReaderConfig extends ReaderConfigStrings, ReaderConfigBooleans, IAnnotationReaderConfigState, IReaderConfigSettingsMenuState, ReaderTTSMediaOverlay, ReaderConfigReadingAssistance {
     customSpacingPreset: ReaderSpacingPreset;
 
     ttsHighlightStyle: number;

@@ -1063,6 +1063,39 @@
                 "saveDetails": "Guardar los parámetros personalizados para el texto, de modo que puedan aplicarse a otros libros, una vez abiertos, pulsando el siguiente botón"
             },
             "preview": "Previsualizar",
+            "readingAssistance": {
+                "fixation": {
+                    "enable": "Activar lectura por fijación",
+                    "enableDescription": "Resalta en negrita las letras iniciales de las palabras para guiar la fijación visual en EPUB adaptables",
+                    "opacity": "Opacidad del resto de la palabra",
+                    "saccade": "Paso de fijación (cada N palabras)",
+                    "strength": "Intensidad de fijación",
+                    "title": "Lectura por fijación"
+                },
+                "rsvp": {
+                    "chunkSize": "Palabras por destello",
+                    "close": "Cerrar lectura rápida",
+                    "empty": "No se encontró texto legible en este capítulo.",
+                    "estimatedRemaining": "{{- time}} restante",
+                    "loading": "Cargando texto del capítulo...",
+                    "nextSentence": "Oración siguiente",
+                    "open": "Lectura rápida (RSVP)",
+                    "orpHighlight": "Resaltar letra focal (ORP)",
+                    "pause": "Pausar",
+                    "play": "Reproducir",
+                    "prevSentence": "Oración anterior",
+                    "progress": "Palabra {{- current}} de {{- total}}",
+                    "punctuationDelay": "Pausa en puntuación y párrafos",
+                    "shortcutsHint": "Espacio: Reproducir/Pausar · ←/→: Oración · ↑/↓: ±25 PPM · Esc: Cerrar",
+                    "speedDown": "Reducir velocidad en 25 PPM",
+                    "speedUp": "Aumentar velocidad en 25 PPM",
+                    "syncOnClose": "Sincronizar posición al cerrar",
+                    "title": "Lectura rápida (RSVP)",
+                    "wpm": "Velocidad predeterminada (PPM)",
+                    "wpmValue": "{{- wpm}} PPM"
+                },
+                "title": "Asistencia de lectura"
+            },
             "reduceFontSize": "Reducir el tamaño del texto",
             "reduceMotion": "Disminuir movimiento",
             "scrolled": "Desplazable",
@@ -1358,6 +1391,10 @@
                     "description": "Añade un nuevo marcador o elimina uno ya existente si está seleccionado actualmente",
                     "name": "Mostrar/ocultar marcadores"
                 },
+                "ToggleFixationReading": {
+                    "description": "Activa o desactiva la lectura por fijación (negrita en letras iniciales) en EPUB adaptables",
+                    "name": "Activar/desactivar lectura por fijación"
+                },
                 "ToggleReaderFullscreen": {
                     "description": "En la ventana del lector, activa el modo de pantalla completa del sistema o vuelve al modo de ventana normal. Ten en cuenta que esto es diferente del «modo zen», que simplifica la interfaz de usuario",
                     "name": "Pantalla completa"
@@ -1365,6 +1402,10 @@
                 "ToggleReaderZenMode": {
                     "description": "En la ventana del lector, activa o desactiva el modo Zen, que simplifica la interfaz de usuario durante la lectura",
                     "name": "Activar/desactivar el modo Zen"
+                },
+                "ToggleRsvpReading": {
+                    "description": "Abre o cierra la superposición de lectura rápida (RSVP) para el capítulo actual del EPUB adaptable",
+                    "name": "Activar/desactivar lectura rápida (RSVP)"
                 },
                 "ToggleScreenReaderOptimize": {
                     "description": "En la ventana de la biblioteca, activa o desactiva la compatibilidad optimizada con lectores de pantalla",

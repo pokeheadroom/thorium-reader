@@ -1056,6 +1056,39 @@
                 "saveDetails": "This action saves the current configuration, i.e. your preferred display and text formatting options. The settings can then be applied to other publications by clicking the 'apply' button in other reader windows."
             },
             "preview": "Preview",
+            "readingAssistance": {
+                "fixation": {
+                    "enable": "Enable Fixation Reading",
+                    "enableDescription": "Bold the opening letters of words to guide eye fixation in reflowable EPUBs",
+                    "opacity": "Suffix opacity",
+                    "saccade": "Saccade step (every Nth word)",
+                    "strength": "Fixation strength",
+                    "title": "Fixation Reading"
+                },
+                "rsvp": {
+                    "chunkSize": "Words per flash",
+                    "close": "Close Speed Reading",
+                    "empty": "No readable text found in this chapter.",
+                    "estimatedRemaining": "{{- time}} remaining",
+                    "loading": "Loading chapter text...",
+                    "nextSentence": "Next sentence",
+                    "open": "Speed Reading (RSVP)",
+                    "orpHighlight": "Highlight focal letter (ORP)",
+                    "pause": "Pause",
+                    "play": "Play",
+                    "prevSentence": "Previous sentence",
+                    "progress": "Word {{- current}} of {{- total}}",
+                    "punctuationDelay": "Pause on punctuation and paragraphs",
+                    "shortcutsHint": "Space: Play/Pause · ←/→: Sentence · ↑/↓: ±25 WPM · Esc: Close",
+                    "speedDown": "Decrease speed by 25 WPM",
+                    "speedUp": "Increase speed by 25 WPM",
+                    "syncOnClose": "Sync reading position on close",
+                    "title": "Speed Reading (RSVP)",
+                    "wpm": "Default speed (WPM)",
+                    "wpmValue": "{{- wpm}} WPM"
+                },
+                "title": "Reading Assistance"
+            },
             "reduceFontSize": "Reduce font size",
             "reduceMotion": "Reduce motion",
             "scrolled": "Scrollable",
@@ -1351,6 +1384,10 @@
                     "description": "Add a new bookmark or remove an existing one if it is currently selected",
                     "name": "Toggle Bookmark"
                 },
+                "ToggleFixationReading": {
+                    "description": "Toggle Fixation Reading (initial-letter bolding) on or off in reflowable EPUBs",
+                    "name": "Toggle Fixation Reading"
+                },
                 "ToggleReaderFullscreen": {
                     "description": "In the reader window, activate system fullscreen or restore normal window mode. Note that this is different from 'zen mode' which simplifies the user interface",
                     "name": "Toggle Fullscreen"
@@ -1358,6 +1395,10 @@
                 "ToggleReaderZenMode": {
                     "description": "In the reader window, activate or exit zen mode, which simplifies the user interface while reading",
                     "name": "Toggle Zen mode"
+                },
+                "ToggleRsvpReading": {
+                    "description": "Open or close the Speed Reading (RSVP) overlay for the current reflowable EPUB chapter",
+                    "name": "Toggle Speed Reading (RSVP)"
                 },
                 "ToggleScreenReaderOptimize": {
                     "description": "In the library window, toggle optimized support for screen readers",

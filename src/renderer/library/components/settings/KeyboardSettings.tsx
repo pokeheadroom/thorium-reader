@@ -427,6 +427,10 @@ class KeyboardSettings extends React.Component<IProps, IState> {
                 name: `${__("settings.keyboard.list.ToggleBookmark.name")}`,
                 description: `${__("settings.keyboard.list.ToggleBookmark.description")}`,
             },
+            ToggleFixationReading: {
+                name: `${__("settings.keyboard.list.ToggleFixationReading.name")}`,
+                description: `${__("settings.keyboard.list.ToggleFixationReading.description")}`,
+            },
             ToggleReaderFullscreen: {
                 name: `${__("settings.keyboard.list.ToggleReaderFullscreen.name")}`,
                 description: `${__("settings.keyboard.list.ToggleReaderFullscreen.description")}`,
@@ -434,6 +438,10 @@ class KeyboardSettings extends React.Component<IProps, IState> {
             ToggleReaderZenMode: {
                 name: `${__("settings.keyboard.list.ToggleReaderZenMode.name")}`,
                 description: `${__("settings.keyboard.list.ToggleReaderZenMode.description")}`,
+            },
+            ToggleRsvpReading: {
+                name: `${__("settings.keyboard.list.ToggleRsvpReading.name")}`,
+                description: `${__("settings.keyboard.list.ToggleRsvpReading.description")}`,
             },
             ToggleScreenReaderOptimize: {
                 name: `${__("settings.keyboard.list.ToggleScreenReaderOptimize.name")}`,

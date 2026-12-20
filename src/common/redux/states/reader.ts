@@ -5,7 +5,7 @@
 // that can be found in the LICENSE file exposed on Github (readium) in the project repository.
 // ==LICENSE-END==
 
-import { IAnnotationReaderConfigState, IReaderConfigSettingsMenuState, ReaderConfig, ReaderSpacingPreset, ReaderTTSMediaOverlay } from "readium-desktop/common/models/reader";
+import { IAnnotationReaderConfigState, IReaderConfigSettingsMenuState, ReaderConfig, ReaderConfigReadingAssistance, ReaderSpacingPreset, ReaderTTSMediaOverlay } from "readium-desktop/common/models/reader";
 import { FONT_ID_DEFAULT } from "readium-desktop/utils/fontList";
 import { HighlightDrawTypeBackground, HighlightDrawTypeUnderline } from "@r2-navigator-js/electron/common/highlight";
 import { NOTE_DEFAULT_COLOR_OBJ } from "./renderer/note";
@@ -46,6 +46,17 @@ export const readerConfigInitialStateReaderDockingMode: IReaderConfigSettingsMen
     readerDockingMode: "full",
     readerMenuSection: "tab-toc",
     readerSettingsSection: "tab-display",
+};
+
+export const readerConfigInitialStateReadingAssistance: ReaderConfigReadingAssistance = {
+    fixationReading: false,
+    fixationStrength: 3,
+    fixationSaccade: 1,
+    fixationOpacity: 1.0,
+    rsvpWpm: 300,
+    rsvpChunkSize: 1,
+    rsvpOrpHighlight: true,
+    rsvpPunctuationDelay: true,
 };
 
 export const readerConfigInitialState: ReaderConfig = {
@@ -103,4 +114,5 @@ export const readerConfigInitialState: ReaderConfig = {
     ...readerConfigInitialStateAnnotation,
     ...readerConfigInitialStateReaderDockingMode,
     ...readerConfigInitialStateTTSMediaOverlay,
+    ...readerConfigInitialStateReadingAssistance,
 };
