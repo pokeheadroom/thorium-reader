@@ -1061,15 +1061,19 @@
                     "enable": "Enable Fixation Reading",
                     "enableDescription": "Bold the opening letters of words to guide eye fixation in reflowable EPUBs",
                     "opacity": "Suffix opacity",
+                    "preview": "Live preview",
+                    "previewText": "Focused reading guides your eyes smoothly across every sentence.",
                     "saccade": "Saccade step (every Nth word)",
                     "strength": "Fixation strength",
-                    "title": "Fixation Reading"
+                    "title": "Fixation Reading",
+                    "toggle": "Toggle Fixation Reading"
                 },
                 "rsvp": {
                     "chunkSize": "Words per flash",
                     "close": "Close Speed Reading",
                     "empty": "No readable text found in this chapter.",
                     "estimatedRemaining": "{{- time}} remaining",
+                    "launch": "Launch Speed Reading (RSVP)",
                     "loading": "Loading chapter text...",
                     "nextSentence": "Next sentence",
                     "open": "Speed Reading (RSVP)",

@@ -162,6 +162,9 @@ export interface IReaderSettingsProps {
     pdfPlayerZoom: IPdfPlayerScale;
     pdfPlayerSpreadMode: number;
 
+    onOpenRsvp?: () => void;
+    rsvpOpen?: boolean;
+
     // setPdfPlayerZoom: (value: IPdfPlayerScale) => void;
     // setPdfPlayerSpreadMode: (value: number) => void;
 }

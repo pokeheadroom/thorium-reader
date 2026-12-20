@@ -59,6 +59,7 @@ import * as PrinterIcon from "readium-desktop/renderer/assets/icons/printer-icon
 import * as BackIcon from "readium-desktop/renderer/assets/icons/shelf-icon.svg";
 import * as AudioIcon from "readium-desktop/renderer/assets/icons/speaker-icon.svg";
 import * as SettingsIcon from "readium-desktop/renderer/assets/icons/textarea-icon.svg";
+import * as FixationIcon from "readium-desktop/renderer/assets/icons/fixation-icon.svg";
 import * as RsvpIcon from "readium-desktop/renderer/assets/icons/eyeglasses-icon.svg";
 import * as stylesPopoverDialog from "readium-desktop/renderer/assets/styles/components/popoverDialog.scss";
 import * as stylesPrint from "readium-desktop/renderer/assets/styles/components/print.scss";
@@ -1050,16 +1051,46 @@ export class ReaderHeader extends React.Component<IProps, IState> {
 
                         <BookmarkButton shortcutEnable={this.props.shortcutEnable} isOnSearch={this.props.isOnSearch} />
 
-                        {!this.props.isPdf && !this.props.isDivina && !isAudioBook && !this.props.ReaderSettingsProps.isFXL && this.props.onOpenRsvp ? (
-                            <li>
+                        {!this.props.isPdf && !this.props.isDivina && !isAudioBook && !this.props.ReaderSettingsProps.isFXL ? (
+                            <li
+                                {...(this.props.readerConfig.fixationReading && { style: { backgroundColor: "var(--color-brand-primary)" } })}
+                            >
                                 <TooltipTrigger delay={TOOLTIP_HOVER_DELAY} closeDelay={0} trigger="hover">
                                     <Focusable>
                                         <button
                                             className={stylesReader.menu_button}
+                                            aria-pressed={!!this.props.readerConfig.fixationReading}
+                                            onClick={() => this.props.setConfig({ fixationReading: !this.props.readerConfig.fixationReading })}
+                                            aria-label={__("reader.settings.readingAssistance.fixation.toggle")}
+                                        >
+                                            <SVG ariaHidden={true} svg={FixationIcon} className={this.props.readerConfig.fixationReading ? stylesReaderHeader.active_svg : ""} />
+                                        </button>
+                                    </Focusable>
+                                    <ToolTippy
+                                        immediate={true}
+                                        placement="bottom"
+                                        label={__("reader.settings.readingAssistance.fixation.title")}
+                                        tooltipkeyboardShortcuts={[this.props.keyboardShortcuts.ToggleFixationReading]}
+                                        tooltipkeyboardShortcutsNames={[this.props.__("settings.keyboard.list.ToggleFixationReading.name")]}
+                                        tooltipkeyboardShortcutsDescriptions={[this.props.__("settings.keyboard.list.ToggleFixationReading.description")]}
+                                    />
+                                </TooltipTrigger>
+                            </li>
+                        ) : <></>}
+
+                        {!this.props.isPdf && !this.props.isDivina && !isAudioBook && !this.props.ReaderSettingsProps.isFXL && this.props.onOpenRsvp ? (
+                            <li
+                                {...(this.props.ReaderSettingsProps.rsvpOpen && { style: { backgroundColor: "var(--color-brand-primary)" } })}
+                            >
+                                <TooltipTrigger delay={TOOLTIP_HOVER_DELAY} closeDelay={0} trigger="hover">
+                                    <Focusable>
+                                        <button
+                                            className={stylesReader.menu_button}
+                                            aria-pressed={!!this.props.ReaderSettingsProps.rsvpOpen}
                                             onClick={() => this.props.onOpenRsvp?.()}
                                             aria-label={__("reader.settings.readingAssistance.rsvp.open")}
                                         >
-                                            <SVG ariaHidden={true} svg={RsvpIcon} />
+                                            <SVG ariaHidden={true} svg={RsvpIcon} className={this.props.ReaderSettingsProps.rsvpOpen ? stylesReaderHeader.active_svg : ""} />
                                         </button>
                                     </Focusable>
                                     <ToolTippy

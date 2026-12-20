@@ -208,4 +208,29 @@ describe("Fixation Reading DOM transforms", () => {
         expect(isFixationActive(doc)).toBe(true);
         expect(dom.window.getSelection()!.toString()).toBe("world");
     });
+
+    it("round-trips cleanly in XHTML (application/xhtml+xml) EPUB documents", () => {
+        const xhtml = `<?xml version="1.0" encoding="utf-8"?>
+<html xmlns="http://www.w3.org/1999/xhtml">
+  <head><title>Capítulo 1</title></head>
+  <body>
+    <p id="p1">El corazón del pingüino bajo el árbol café.</p>
+  </body>
+</html>`;
+        const dom = new JSDOM(xhtml, { contentType: "application/xhtml+xml" });
+        const doc = dom.window.document;
+        const p1 = doc.getElementById("p1")!;
+        const origText = p1.textContent;
+        const origChildren = p1.childNodes.length;
+
+        const count = applyFixation(doc, { strength: 3, saccade: 1, opacity: 0.85 });
+        expect(count).toBeGreaterThan(5);
+        expect(p1.textContent).toBe(origText);
+        expect(doc.getElementById(FIXATION_STYLE_ID)).not.toBeNull();
+
+        removeFixation(doc);
+        expect(p1.textContent).toBe(origText);
+        expect(p1.childNodes.length).toBe(origChildren);
+        expect(isFixationActive(doc)).toBe(false);
+    });
 });

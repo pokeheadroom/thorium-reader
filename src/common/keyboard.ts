@@ -180,18 +180,18 @@ const _defaults_ = {
 
     ToggleFixationReading: {
         meta: false,
-        alt: true,
-        control: false,
+        alt: false,
+        control: true,
         shift: true,
-        key: "KeyG",
+        key: "KeyL",
         scope: ["reader"],
     } satisfies TKeyboardShortcutFull,
     ToggleRsvpReading: {
         meta: false,
-        alt: true,
-        control: false,
+        alt: false,
+        control: true,
         shift: true,
-        key: "KeyR",
+        key: "KeyX",
         scope: ["reader"],
     } satisfies TKeyboardShortcutFull,
 

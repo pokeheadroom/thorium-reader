@@ -11,6 +11,8 @@ import * as stylesSettings from "readium-desktop/renderer/assets/styles/componen
 import * as React from "react";
 
 import * as CheckIcon from "readium-desktop/renderer/assets/icons/singlecheck-icon.svg";
+import * as RsvpIcon from "readium-desktop/renderer/assets/icons/eyeglasses-icon.svg";
+import { splitWordForFixation } from "readium-desktop/common/reading/fixation";
 import { RSVP_MAX_WPM, RSVP_MIN_WPM, RSVP_WPM_STEP } from "readium-desktop/common/reading/rsvpEngine";
 import SVG from "readium-desktop/renderer/common/components/SVG";
 import { useReaderConfigAll, useSaveReaderConfig } from "readium-desktop/renderer/common/hooks/useReaderConfig";
@@ -67,7 +69,63 @@ const CheckboxRow: React.FC<ICheckboxRowProps> = ({ id, label, checked, onToggle
     </div>
 );
 
-export const ReadingAssistanceSettings: React.FC<{ dockedMode: boolean }> = ({ dockedMode }) => {
+const FixationPreview: React.FC<{
+    text: string;
+    enabled: boolean;
+    strength: number;
+    saccade: number;
+    opacity: number;
+}> = ({ text, enabled, strength, saccade, opacity }) => {
+    const parts = React.useMemo(() => {
+        const tokens = text.split(/(\s+)/);
+        let wordIdx = 0;
+        return tokens.map((token, idx) => {
+            if (!token || /^\s+$/.test(token)) {
+                return <React.Fragment key={idx}>{token}</React.Fragment>;
+            }
+            const shouldBold = enabled && wordIdx % saccade === 0;
+            wordIdx += 1;
+            if (!shouldBold) {
+                return <React.Fragment key={idx}>{token}</React.Fragment>;
+            }
+            const match = token.match(/^([^\p{L}]*)([\p{L}\p{M}]+)(.*)$/u);
+            if (!match) {
+                return <React.Fragment key={idx}>{token}</React.Fragment>;
+            }
+            const [, lead, word, trail] = match;
+            const { bold, rest } = splitWordForFixation(word, strength);
+            return (
+                <React.Fragment key={idx}>
+                    {lead}
+                    <strong style={{ fontWeight: 700 }}>{bold}</strong>
+                    <span style={{ opacity }}>{rest}</span>
+                    {trail}
+                </React.Fragment>
+            );
+        });
+    }, [text, enabled, strength, saccade, opacity]);
+
+    return (
+        <p
+            style={{
+                margin: "6px 0 0",
+                padding: "10px 12px",
+                borderRadius: "6px",
+                border: "1px solid var(--color-gray-100)",
+                backgroundColor: "var(--color-brand-secondary)",
+                lineHeight: 1.5,
+                fontSize: "14px",
+            }}
+        >
+            {parts}
+        </p>
+    );
+};
+
+export const ReadingAssistanceSettings: React.FC<{
+    dockedMode: boolean;
+    onOpenRsvp?: () => void;
+}> = ({ dockedMode, onOpenRsvp }) => {
     const [__] = useTranslator();
     const save = useSaveReaderConfig();
     const {
@@ -84,23 +142,27 @@ export const ReadingAssistanceSettings: React.FC<{ dockedMode: boolean }> = ({ d
     const padding = dockedMode ? "10px 20px 10px 0px" : "10px 20px";
 
     return (
-        <section
-            className={stylesSettings.settings_display_section}
-            style={{ padding }}
-            aria-labelledby="reader-settings-reading-assistance"
-        >
-            <h3 id="reader-settings-reading-assistance">
-                {__("reader.settings.readingAssistance.title")}
-            </h3>
+        <>
+            <section
+                className={stylesSettings.settings_display_section}
+                style={{ padding }}
+                aria-labelledby="reader-settings-fixation-heading"
+            >
+                <h3 id="reader-settings-fixation-heading">
+                    {__("reader.settings.readingAssistance.fixation.title")}
+                </h3>
 
-            <CheckboxRow
-                id="fixationReadingCheckBox"
-                label={__("reader.settings.readingAssistance.fixation.enable")}
-                checked={fixationReading}
-                onToggle={() => save({ fixationReading: !fixationReading })}
-            />
+                <CheckboxRow
+                    id="fixationReadingCheckBox"
+                    label={__("reader.settings.readingAssistance.fixation.enable")}
+                    checked={fixationReading}
+                    onToggle={() => save({ fixationReading: !fixationReading })}
+                />
 
-            {fixationReading && (
+                <p style={{ margin: "4px 0 10px", fontSize: "12px", opacity: 0.85 }}>
+                    {__("reader.settings.readingAssistance.fixation.enableDescription")}
+                </p>
+
                 <div style={{ display: "flex", flexDirection: "column", gap: "10px", margin: "8px 0 12px" }}>
                     <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
                         <span>
@@ -145,58 +207,95 @@ export const ReadingAssistanceSettings: React.FC<{ dockedMode: boolean }> = ({ d
                         />
                     </label>
                 </div>
-            )}
 
-            <h4 style={{ marginTop: "12px", marginBottom: "8px" }}>
-                {__("reader.settings.readingAssistance.rsvp.title")}
-            </h4>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
-                <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                    <span>
-                        {__("reader.settings.readingAssistance.rsvp.wpm")}:{" "}
-                        {__("reader.settings.readingAssistance.rsvp.wpmValue", { wpm: rsvpWpm })}
+                <div aria-label={__("reader.settings.readingAssistance.fixation.preview")}>
+                    <span style={{ fontSize: "12px", fontWeight: 600 }}>
+                        {__("reader.settings.readingAssistance.fixation.preview")}
                     </span>
-                    <input
-                        type="range"
-                        min={RSVP_MIN_WPM}
-                        max={RSVP_MAX_WPM}
-                        step={RSVP_WPM_STEP}
-                        value={rsvpWpm}
-                        aria-label={__("reader.settings.readingAssistance.rsvp.wpm")}
-                        onChange={(e) => save({ rsvpWpm: parseInt(e.target.value, 10) })}
+                    <FixationPreview
+                        text={__("reader.settings.readingAssistance.fixation.previewText")}
+                        enabled={fixationReading}
+                        strength={fixationStrength}
+                        saccade={fixationSaccade}
+                        opacity={fixationOpacity}
                     />
-                </label>
+                </div>
+            </section>
 
-                <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
-                    <span>
-                        {__("reader.settings.readingAssistance.rsvp.chunkSize")}: {rsvpChunkSize}
-                    </span>
-                    <input
-                        type="range"
-                        min={1}
-                        max={3}
-                        step={1}
-                        value={rsvpChunkSize}
-                        aria-label={__("reader.settings.readingAssistance.rsvp.chunkSize")}
-                        onChange={(e) => save({ rsvpChunkSize: parseInt(e.target.value, 10) })}
+            <section
+                className={stylesSettings.settings_display_section}
+                style={{ padding }}
+                aria-labelledby="reader-settings-rsvp-heading"
+            >
+                <h3 id="reader-settings-rsvp-heading">
+                    {__("reader.settings.readingAssistance.rsvp.title")}
+                </h3>
+
+                {onOpenRsvp && (
+                    <button
+                        type="button"
+                        onClick={onOpenRsvp}
+                        className={stylesSettings.btn_primary}
+                        style={{
+                            padding: "0 14px",
+                            marginBottom: "12px",
+                            gap: "8px",
+                            fontWeight: 600,
+                            cursor: "pointer",
+                        }}
+                    >
+                        <SVG ariaHidden svg={RsvpIcon} />
+                        <span>{__("reader.settings.readingAssistance.rsvp.launch")}</span>
+                    </button>
+                )}
+
+                <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+                    <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                        <span>
+                            {__("reader.settings.readingAssistance.rsvp.wpm")}:{" "}
+                            {__("reader.settings.readingAssistance.rsvp.wpmValue", { wpm: rsvpWpm })}
+                        </span>
+                        <input
+                            type="range"
+                            min={RSVP_MIN_WPM}
+                            max={RSVP_MAX_WPM}
+                            step={RSVP_WPM_STEP}
+                            value={rsvpWpm}
+                            aria-label={__("reader.settings.readingAssistance.rsvp.wpm")}
+                            onChange={(e) => save({ rsvpWpm: parseInt(e.target.value, 10) })}
+                        />
+                    </label>
+
+                    <label style={{ display: "flex", flexDirection: "column", gap: "4px" }}>
+                        <span>
+                            {__("reader.settings.readingAssistance.rsvp.chunkSize")}: {rsvpChunkSize}
+                        </span>
+                        <input
+                            type="range"
+                            min={1}
+                            max={3}
+                            step={1}
+                            value={rsvpChunkSize}
+                            aria-label={__("reader.settings.readingAssistance.rsvp.chunkSize")}
+                            onChange={(e) => save({ rsvpChunkSize: parseInt(e.target.value, 10) })}
+                        />
+                    </label>
+
+                    <CheckboxRow
+                        id="rsvpOrpHighlightCheckBox"
+                        label={__("reader.settings.readingAssistance.rsvp.orpHighlight")}
+                        checked={rsvpOrpHighlight}
+                        onToggle={() => save({ rsvpOrpHighlight: !rsvpOrpHighlight })}
                     />
-                </label>
 
-                <CheckboxRow
-                    id="rsvpOrpHighlightCheckBox"
-                    label={__("reader.settings.readingAssistance.rsvp.orpHighlight")}
-                    checked={rsvpOrpHighlight}
-                    onToggle={() => save({ rsvpOrpHighlight: !rsvpOrpHighlight })}
-                />
-
-                <CheckboxRow
-                    id="rsvpPunctuationDelayCheckBox"
-                    label={__("reader.settings.readingAssistance.rsvp.punctuationDelay")}
-                    checked={rsvpPunctuationDelay}
-                    onToggle={() => save({ rsvpPunctuationDelay: !rsvpPunctuationDelay })}
-                />
-            </div>
-        </section>
+                    <CheckboxRow
+                        id="rsvpPunctuationDelayCheckBox"
+                        label={__("reader.settings.readingAssistance.rsvp.punctuationDelay")}
+                        checked={rsvpPunctuationDelay}
+                        onToggle={() => save({ rsvpPunctuationDelay: !rsvpPunctuationDelay })}
+                    />
+                </div>
+            </section>
+        </>
     );
 };

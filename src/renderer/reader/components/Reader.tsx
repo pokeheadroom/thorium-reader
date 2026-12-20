@@ -1163,6 +1163,8 @@ class Reader extends React.Component<IProps, IState> {
             //     this.setState({ pdfPlayerZoom: value });
             // },
             pdfPlayerSpreadMode: this.state.pdfPlayerSpreadMode,
+            onOpenRsvp: this.handleOpenRsvp,
+            rsvpOpen: this.state.rsvpOpen,
             // setPdfPlayerSpreadMode: (value: number) => {
             //     this.setState({ pdfPlayerSpreadMode: value });
             // },
@@ -1627,11 +1629,11 @@ class Reader extends React.Component<IProps, IState> {
             this.props.keyboardShortcuts.ToggleReaderZenMode,
             this.onKeyboardZenMode);
         registerKeyboardListener(
-            true, // listen for key up (not key down)
+            false, // listen for key down so modifier release order never drops the shortcut
             this.props.keyboardShortcuts.ToggleFixationReading,
             this.onKeyboardToggleFixation);
         registerKeyboardListener(
-            true, // listen for key up (not key down)
+            false, // listen for key down so modifier release order never drops the shortcut
             this.props.keyboardShortcuts.ToggleRsvpReading,
             this.onKeyboardToggleRsvp);
 
@@ -3617,6 +3619,9 @@ class Reader extends React.Component<IProps, IState> {
     private handleOpenRsvp() {
         if (this.props.isPdf || this.props.isDivina || this.props.isAudioBook || this.isFixedLayout()) {
             return;
+        }
+        if (this.props.settingsOpen) {
+            this.props.toggleSettings({ open: false });
         }
         if (this.props.mediaOverlaysState !== MediaOverlaysStateEnum.STOPPED) {
             this.handleMediaOverlaysStop();

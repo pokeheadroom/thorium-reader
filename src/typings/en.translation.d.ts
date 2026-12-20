@@ -2394,15 +2394,19 @@ declare namespace typed_i18n {
         readonly "enable": string,
         readonly "enableDescription": string,
         readonly "opacity": string,
+        readonly "preview": string,
+        readonly "previewText": string,
         readonly "saccade": string,
         readonly "strength": string,
-        readonly "title": string
+        readonly "title": string,
+        readonly "toggle": string
       },
       readonly "rsvp": {
         readonly "chunkSize": string,
         readonly "close": string,
         readonly "empty": string,
         readonly "estimatedRemaining": string,
+        readonly "launch": string,
         readonly "loading": string,
         readonly "nextSentence": string,
         readonly "open": string,
@@ -2845,15 +2849,19 @@ declare namespace typed_i18n {
       readonly "enable": string,
       readonly "enableDescription": string,
       readonly "opacity": string,
+      readonly "preview": string,
+      readonly "previewText": string,
       readonly "saccade": string,
       readonly "strength": string,
-      readonly "title": string
+      readonly "title": string,
+      readonly "toggle": string
     },
     readonly "rsvp": {
       readonly "chunkSize": string,
       readonly "close": string,
       readonly "empty": string,
       readonly "estimatedRemaining": string,
+      readonly "launch": string,
       readonly "loading": string,
       readonly "nextSentence": string,
       readonly "open": string,
@@ -2979,15 +2987,19 @@ declare namespace typed_i18n {
     readonly "enable": string,
     readonly "enableDescription": string,
     readonly "opacity": string,
+    readonly "preview": string,
+    readonly "previewText": string,
     readonly "saccade": string,
     readonly "strength": string,
-    readonly "title": string
+    readonly "title": string,
+    readonly "toggle": string
   },
   readonly "rsvp": {
     readonly "chunkSize": string,
     readonly "close": string,
     readonly "empty": string,
     readonly "estimatedRemaining": string,
+    readonly "launch": string,
     readonly "loading": string,
     readonly "nextSentence": string,
     readonly "open": string,
@@ -3011,21 +3023,28 @@ declare namespace typed_i18n {
   readonly "enable": string,
   readonly "enableDescription": string,
   readonly "opacity": string,
+  readonly "preview": string,
+  readonly "previewText": string,
   readonly "saccade": string,
   readonly "strength": string,
-  readonly "title": string
+  readonly "title": string,
+  readonly "toggle": string
 };
   (_: "reader.settings.readingAssistance.fixation.enable", __?: {}): string;
   (_: "reader.settings.readingAssistance.fixation.enableDescription", __?: {}): string;
   (_: "reader.settings.readingAssistance.fixation.opacity", __?: {}): string;
+  (_: "reader.settings.readingAssistance.fixation.preview", __?: {}): string;
+  (_: "reader.settings.readingAssistance.fixation.previewText", __?: {}): string;
   (_: "reader.settings.readingAssistance.fixation.saccade", __?: {}): string;
   (_: "reader.settings.readingAssistance.fixation.strength", __?: {}): string;
   (_: "reader.settings.readingAssistance.fixation.title", __?: {}): string;
+  (_: "reader.settings.readingAssistance.fixation.toggle", __?: {}): string;
   (_: "reader.settings.readingAssistance.rsvp", __?: {}): {
   readonly "chunkSize": string,
   readonly "close": string,
   readonly "empty": string,
   readonly "estimatedRemaining": string,
+  readonly "launch": string,
   readonly "loading": string,
   readonly "nextSentence": string,
   readonly "open": string,
@@ -3047,6 +3066,7 @@ declare namespace typed_i18n {
   (_: "reader.settings.readingAssistance.rsvp.close", __?: {}): string;
   (_: "reader.settings.readingAssistance.rsvp.empty", __?: {}): string;
   (_: "reader.settings.readingAssistance.rsvp.estimatedRemaining", __?: {}): string;
+  (_: "reader.settings.readingAssistance.rsvp.launch", __?: {}): string;
   (_: "reader.settings.readingAssistance.rsvp.loading", __?: {}): string;
   (_: "reader.settings.readingAssistance.rsvp.nextSentence", __?: {}): string;
   (_: "reader.settings.readingAssistance.rsvp.open", __?: {}): string;

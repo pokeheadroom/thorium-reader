@@ -38,6 +38,7 @@ import { AllowCustom } from "readium-desktop/renderer/reader/components/ReaderSe
 import { ModalControlButtons } from "readium-desktop/renderer/reader/components/ModalControlButtons";
 import { DockedHeader } from "readium-desktop/renderer/reader/components/DockedHeader";
 import * as AdvancedIcon from "readium-desktop/renderer/assets/icons/advanced-icon.svg";
+import * as ReadingAssistanceIcon from "readium-desktop/renderer/assets/icons/eyeglasses-icon.svg";
 import { Button } from "react-aria-components";
 
 
@@ -57,6 +58,7 @@ const TabTitle = ({ value }: { value: string }) => {
         "tab-text": __("reader.settings.text"),
         "tab-spacing": __("reader.settings.spacing"),
         "tab-display": __("reader.settings.display"),
+        "tab-reading-assistance": __("reader.settings.readingAssistance.title"),
         "tab-advanced": __("settings.tabs.advanced"),
         "tab-audio": __("reader.media-overlays.title"),
     };
@@ -264,13 +266,21 @@ export const ReaderSettings: React.FC<IBaseProps> = (props) => {
         },
         {
             id: 4,
+            value: "tab-reading-assistance",
+            name: __("reader.settings.readingAssistance.title"),
+            disabled: false,
+            svg: ReadingAssistanceIcon,
+            show: isEpub && !props.isFXL,
+        },
+        {
+            id: 5,
             value: "tab-advanced",
             name: __("settings.tabs.advanced"),
             disabled: false,
             svg: AdvancedIcon,
             show: isEpub,
         },
-    ], [__, isDivina, isEpub, isPdf]);
+    ], [__, isDivina, isEpub, isPdf, props.isFXL]);
 
     const visibleTabs = React.useMemo(() => tabItems.filter((tab) => tab.show), [tabItems]);
 
@@ -368,10 +378,12 @@ export const ReaderSettings: React.FC<IBaseProps> = (props) => {
                                 <AllowCustomContainer />
                                 </div>
                             </section>
-                            {isEpub && !props.isFXL && (
-                                <ReadingAssistanceSettings dockedMode={dockedMode} />
-                            )}
                         </TabPanelOrRegion>
+                        {isEpub && !props.isFXL && (
+                            <TabPanelOrRegion id="tab-reading-assistance" focusId="readerSettings_tabs-tab-reading-assistance" selectedKey={section} dockedMode={dockedMode} label={getOptionLabel("tab-reading-assistance")} className={classNames("R2_CSS_CLASS__FORCE_NO_FOCUS_OUTLINE", stylesSettings.settings_tab)}>
+                                <ReadingAssistanceSettings dockedMode={dockedMode} onOpenRsvp={props.onOpenRsvp} />
+                            </TabPanelOrRegion>
+                        )}
                         <TabPanelOrRegion id="tab-display" focusId="readerSettings_tabs-tab-display" selectedKey={section} dockedMode={dockedMode} label={getOptionLabel("tab-display")} className={classNames("R2_CSS_CLASS__FORCE_NO_FOCUS_OUTLINE", stylesSettings.settings_tab)}>
                             {!isPdf && (
                                 <>

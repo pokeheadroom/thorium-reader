@@ -174,8 +174,28 @@ export function isFixationActive(doc: Document): boolean {
     return activeFixationOptions.has(doc) || !!doc.querySelector(`[${FIXATION_ATTR}]`);
 }
 
+const XHTML_NS = "http://www.w3.org/1999/xhtml";
+
+function createXhtmlElement(doc: Document, tagName: string): Element {
+    if (typeof doc.createElementNS === "function") {
+        return doc.createElementNS(XHTML_NS, tagName);
+    }
+    return doc.createElement(tagName);
+}
+
+function getDocumentBody(doc: Document): Element | null {
+    return (
+        doc.body ||
+        (typeof doc.getElementsByTagNameNS === "function"
+            ? doc.getElementsByTagNameNS(XHTML_NS, "body")[0] || null
+            : null) ||
+        doc.getElementsByTagName("body")[0] ||
+        null
+    );
+}
+
 function hasSkippedClass(el: Element): boolean {
-    const cls = typeof el.className === "string" ? el.className : "";
+    const cls = el.getAttribute("class") || (typeof el.className === "string" ? el.className : "");
     if (!cls) {
         return false;
     }
@@ -251,11 +271,16 @@ function ensureFixationStyle(doc: Document, opacity: number): void {
         `.${FIXATION_REST_CLASS} { opacity: var(${FIXATION_OPACITY_VAR}, 1); }`,
     ].join("\n");
 
-    let styleEl = doc.getElementById(FIXATION_STYLE_ID) as HTMLStyleElement | null;
+    let styleEl = doc.getElementById(FIXATION_STYLE_ID) as Element | null;
     if (!styleEl) {
-        styleEl = doc.createElement("style");
-        styleEl.id = FIXATION_STYLE_ID;
-        const target = doc.head || doc.documentElement;
+        styleEl = createXhtmlElement(doc, "style");
+        styleEl.setAttribute("id", FIXATION_STYLE_ID);
+        const target =
+            doc.head ||
+            (typeof doc.getElementsByTagNameNS === "function"
+                ? doc.getElementsByTagNameNS(XHTML_NS, "head")[0] || null
+                : null) ||
+            doc.documentElement;
         if (target) {
             target.appendChild(styleEl);
         }
@@ -263,14 +288,14 @@ function ensureFixationStyle(doc: Document, opacity: number): void {
     if (styleEl.textContent !== cssText) {
         styleEl.textContent = cssText;
     }
-    if (doc.documentElement && doc.documentElement.style) {
-        doc.documentElement.style.setProperty(FIXATION_OPACITY_VAR, String(opacity));
+    if (doc.documentElement && (doc.documentElement as HTMLElement).style) {
+        (doc.documentElement as HTMLElement).style.setProperty(FIXATION_OPACITY_VAR, String(opacity));
     }
 }
 
-function createFixationSpan(doc: Document, className: string, text: string): HTMLSpanElement {
-    const span = doc.createElement("span");
-    span.className = className;
+function createFixationSpan(doc: Document, className: string, text: string): Element {
+    const span = createXhtmlElement(doc, "span");
+    span.setAttribute("class", className);
     span.setAttribute(FIXATION_ATTR, "1");
     span.textContent = text;
     return span;
@@ -286,14 +311,14 @@ function isApostrophe(ch: string | undefined): boolean {
  * Returns the number of wrapped words.
  */
 export function applyFixation(doc: Document, opts: Partial<FixationOptions> = {}): number {
-    if (!doc || !doc.body) {
+    const root = doc ? getDocumentBody(doc) : null;
+    if (!doc || !root) {
         return 0;
     }
     const normalized = normalizeFixationOptions(opts);
     removeFixation(doc);
     ensureFixationStyle(doc, normalized.opacity);
 
-    const root = doc.body;
     const textNodeFilter = 4; // NodeFilter.SHOW_TEXT
     const walker = doc.createTreeWalker(root, textNodeFilter, {
         acceptNode(node: Node): number {
@@ -417,8 +442,9 @@ export function removeFixation(doc: Document): number {
         parent.replaceChild(frag, span);
     }
 
+    const body = getDocumentBody(doc);
     for (const parent of affectedParents) {
-        if (parent.isConnected || parent === doc.body) {
+        if (parent.isConnected || parent === body) {
             parent.normalize();
         }
     }
@@ -427,8 +453,8 @@ export function removeFixation(doc: Document): number {
     if (styleEl && styleEl.parentNode) {
         styleEl.parentNode.removeChild(styleEl);
     }
-    if (doc.documentElement && doc.documentElement.style) {
-        doc.documentElement.style.removeProperty(FIXATION_OPACITY_VAR);
+    if (doc.documentElement && (doc.documentElement as HTMLElement).style) {
+        (doc.documentElement as HTMLElement).style.removeProperty(FIXATION_OPACITY_VAR);
     }
     activeFixationOptions.delete(doc);
     return spans.length;

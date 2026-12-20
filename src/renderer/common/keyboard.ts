@@ -128,9 +128,9 @@ const keyDownUpEventHandler = (
         }
         const ev_: IKeyboardEvent = {
             altKey: doc._keyModifierAlt, // ev.altKey
-            ctrlKey: doc._keyModifierControl, // ev.ctrlKey
+            ctrlKey: doc._keyModifierControl || (!!ev.ctrlKey && !ev.altKey), // recover if modifier keydown fired before window focus
             metaKey: doc._keyModifierMeta, // ev.metaKey
-            shiftKey: doc._keyModifierShift, // ev.shiftKey
+            shiftKey: doc._keyModifierShift || (!!ev.shiftKey && !ev.altKey),
 
             code: ev.code,
         };

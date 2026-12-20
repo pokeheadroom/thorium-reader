@@ -1068,15 +1068,19 @@
                     "enable": "Activar lectura por fijación",
                     "enableDescription": "Resalta en negrita las letras iniciales de las palabras para guiar la fijación visual en EPUB adaptables",
                     "opacity": "Opacidad del resto de la palabra",
+                    "preview": "Vista previa",
+                    "previewText": "La lectura enfocada guía tus ojos con fluidez en cada oración.",
                     "saccade": "Paso de fijación (cada N palabras)",
                     "strength": "Intensidad de fijación",
-                    "title": "Lectura por fijación"
+                    "title": "Lectura por fijación",
+                    "toggle": "Activar o desactivar lectura por fijación"
                 },
                 "rsvp": {
                     "chunkSize": "Palabras por destello",
                     "close": "Cerrar lectura rápida",
                     "empty": "No se encontró texto legible en este capítulo.",
                     "estimatedRemaining": "{{- time}} restante",
+                    "launch": "Abrir lectura rápida (RSVP)",
                     "loading": "Cargando texto del capítulo...",
                     "nextSentence": "Oración siguiente",
                     "open": "Lectura rápida (RSVP)",

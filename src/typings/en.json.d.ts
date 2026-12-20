@@ -1054,15 +1054,19 @@ declare const data = {
           "enable": "",
           "enableDescription": "",
           "opacity": "",
+          "preview": "",
+          "previewText": "",
           "saccade": "",
           "strength": "",
-          "title": ""
+          "title": "",
+          "toggle": ""
         },
         "rsvp": {
           "chunkSize": "",
           "close": "",
           "empty": "",
           "estimatedRemaining": "{{time}}",
+          "launch": "",
           "loading": "",
           "nextSentence": "",
           "open": "",
