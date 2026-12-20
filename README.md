@@ -1,3 +1,58 @@
+# Thorium Reader — Fixation & RSVP Edition
+
+> **Unofficial community fork** of [EDRLab / Thorium Reader](https://github.com/edrlab/thorium-reader) (`BSD-3-Clause`), based on `v3.6.0-beta.1`.  
+> Adds two native reading-assistance modes for **reflowable EPUB** publications without breaking pagination, highlights, annotations, or TTS ReadAloud.
+
+## Extra Features in This Fork
+
+### 1. Fixation Reading (Adjustable Initial-Letter Bolding)
+- **What it does:** Bolds the opening grapheme clusters of words to guide eye fixation in reflowable EPUBs, with full Unicode / accented-letter and NFD combining-mark safety (`café`, `árbol`, `corazón`, `pingüino`).
+- **Customization:** Dedicated sliders for **Fixation strength (1–5)**, **Saccade step (every 1–3 words)**, and **Suffix opacity (60%–100%)**, with a **live preview box** inside Reader Settings.
+- **EPUB & annotation integrity:** Uses reversible `TreeWalker(NodeFilter.SHOW_TEXT)` wrapping and `parent.normalize()` (never `innerHTML` replacement), XHTML (`application/xhtml+xml`) safe DOM creation, skips `script`, `style`, `code`, `pre`, `svg`, `math`, `noscript`, `rt`, `rp`, `contenteditable`, and Readium highlight elements. Virtual clean-DOM offset mapping keeps annotations, highlights, and selections aligned; TTS ReadAloud automatically suspends and restores fixation spans cleanly.
+- **UI & shortcut:** Top reader toolbar toggle button (highlighted when active) + dedicated **Reading Assistance** settings tab + **`Ctrl+Shift+L`**.
+
+### 2. Speed Reading (RSVP + ORP)
+- **What it does:** Non-destructive React modal overlay rendered above the EPUB `<webview>` (never mutates the book DOM) presenting words or short chunks aligned on a fixed-center **Optimal Recognition Point (ORP)** reticle.
+- **Controls & pacing:**
+  - Adjustable speed: **150–900 WPM** (step `25`), drift-compensated `performance.now()` scheduler.
+  - Chunk size: **1–3 words per flash** (never merges across sentences or paragraph breaks).
+  - Adaptive punctuation & paragraph pause multipliers (`, ; : —` → `1.5×`, `. ! ? …` → `2.2×`, paragraph boundary → `2.5×`, long words > 8 chars → `1.2×`).
+  - Optional ORP focal-letter highlighting, progress scrub bar with estimated time remaining, chapter auto-advance, and **Sync reading position on close**.
+  - Theme-aware palette matching all 8 Thorium themes (Neutral, Sepia, Paper, Night, Contrast 1–4).
+- **Overlay shortcuts:** `Space` (Play/Pause), `←`/`→` (previous/next sentence), `↑`/`↓` (±25 WPM), `Esc` (close). Keystrokes are captured inside the overlay so nothing leaks to the underlying page-turner.
+- **UI & shortcut:** Top reader toolbar button + **Launch Speed Reading (RSVP)** button inside **Reading Assistance** settings + **`Ctrl+Shift+X`**.
+
+### Scope & Format Guards
+- Both **Fixation Reading** and **Speed Reading (RSVP)** are scoped to **reflowable EPUBs** and automatically hidden/disabled on PDFs, Divina comics, audiobooks, and fixed-layout EPUBs.
+- Keyboard shortcuts use **`Ctrl+Shift+L`** and **`Ctrl+Shift+X`** (bound on `keyDown`) to avoid conflicts with Gemini Desktop (`Alt+Space`, `Alt+G`, `Ctrl+Shift+O`, `Ctrl+Shift+K`), Thorium built-in shortcuts, Chromium/Electron accelerators, and Windows `Alt`-menu focus handling.
+
+> **Naming note ([edrlab/thorium-reader#1692](https://github.com/edrlab/thorium-reader/issues/1692)):** EDRLab previously declined trademarked branding requests for this style of reading aid. This fork uses neutral terminology (**Fixation Reading** and **Speed Reading (RSVP)**) across UI strings, Redux keys, documentation, and commits.
+
+## Downloads (Releases)
+
+Check the **[Releases](https://github.com/pokeheadroom/thorium-reader/releases)** page for prebuilt Windows x64 binaries (unsigned local builds):
+
+- **Windows Installer (`.exe`):** `Thorium-3.6.0-beta.1-x64.exe` — Standard NSIS installer.
+- **Windows Portable (`.zip`):** `Thorium-3.6.0-beta.1-win.zip` — Extract anywhere and run `Thorium.exe` (no installer required).
+- **Checksums:** `SHA256SUMS.txt` is attached to each release.
+
+## Attribution & Referenced Repositories
+
+This fork builds on upstream Thorium Reader and references the following open-source repositories:
+
+| Repository | License | Copyright | Role / Attribution |
+| :--- | :--- | :--- | :--- |
+| [edrlab/thorium-reader](https://github.com/edrlab/thorium-reader) | `BSD-3-Clause` | Copyright (c) 2017, EDRLab | Upstream desktop reader application; also referenced [Issue #1692](https://github.com/edrlab/thorium-reader/issues/1692) (naming) and [Discussion #3893](https://github.com/edrlab/thorium-reader/discussions/3893) (EPUB annotations architecture). |
+| [readium/r2-navigator-js](https://github.com/readium/r2-navigator-js) / [edrlab/r2-navigator-js](https://github.com/edrlab/r2-navigator-js) | `BSD-3-Clause` | Readium Foundation / EDRLab | Readium2 Electron `<webview>` navigator engine (in-tree under `src/r2-xxx-js/r2-navigator-js`). |
+| [Gumball12/text-vide](https://github.com/Gumball12/text-vide) | `MIT` | Copyright (c) 2022 shj | Reference for fixation-length calculation concepts. |
+| [Fundaments-Work/Theorem](https://github.com/Fundaments-Work/Theorem) | `MIT` | Copyright (c) 2026 Fundaments | Reference for RSVP overlay UX, ORP reticle alignment, and chapter auto-advance concepts. |
+| [snowfluke/rsvp-speed-reader](https://github.com/snowfluke/rsvp-speed-reader) | `MIT` | Copyright (c) 2026 Awal Ariansyah | Reference for pure TypeScript RSVP pacing, ORP curve, and punctuation pause multiplier concepts. |
+| [ansh/jiffyreader-public-archive](https://github.com/ansh/jiffyreader-public-archive) (formerly `ansh/jiffyreader.com`) | `GPL-3.0` | Jiffy Reader contributors | Concept-only reference for `TreeWalker(NodeFilter.SHOW_TEXT)` traversal and skipping `code`/`pre`/`svg`/`math`. **No GPL-3.0 code was copied** into this `BSD-3-Clause` fork. |
+
+All original Thorium Reader licensing remains under [BSD-3-Clause](./LICENSE).
+
+---
+
 # Thorium Reader
 
 Thorium Reader is an easy to use EPUB reading application for Windows 10/10S, MacOS and Linux. After importing e-books from a directory or OPDS feed, you'll be able to read on any screen size, customize layout settings, navigate via the table of contents or page list, set bookmarks ... A great care is taken to ensure the accessibility of the application for visual impaired people using NVDA, JAWS or Narrator.
