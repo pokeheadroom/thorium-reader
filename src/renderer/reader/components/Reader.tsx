@@ -60,6 +60,9 @@ import {
 import { NavigationAnnouncement, NavigationAnnouncementHandle } from "readium-desktop/renderer/reader/components/NavigationAnnouncement";
 import ReaderFooter from "readium-desktop/renderer/reader/components/ReaderFooter";
 import ReaderHeader from "readium-desktop/renderer/reader/components/ReaderHeader";
+import { RsvpOverlay } from "readium-desktop/renderer/reader/components/rsvp/RsvpOverlay";
+import type { RsvpBlock } from "readium-desktop/common/reading/rsvpTokenizer";
+import { readerConfigInitialState } from "readium-desktop/common/redux/states/reader";
 import { normalizeLocatorProgressionForPublication } from "readium-desktop/renderer/reader/locatorProgression";
 import {
     TKeyboardEventOnAnchor, TMouseEventOnAnchor,
@@ -90,10 +93,13 @@ import {
     mediaOverlaysPlay, mediaOverlaysPlaybackRate, mediaOverlaysPrevious, mediaOverlaysResume,
     MediaOverlaysStateEnum, mediaOverlaysStop,
     mediaOverlaysUseTTSHighlights,
+    navigateRsvpToSelector,
     ttsVoices as navigatorTTSVoicesSetter,
     navLeftOrRight,
     handleLinkLocator as r2HandleLinkLocator, handleLinkUrl as r2HandleLinkUrl,
-    setEpubReadingSystemInfo, setKeyDownEventHandler, setKeyUpEventHandler,
+    requestRsvpChapterText,
+    rsvpChapterTextListen,
+    setEpubReadingSystemInfo, setFixationReading, setKeyDownEventHandler, setKeyUpEventHandler,
     setReadingLocationSaver,
     ttsAndMediaOverlaysManualPlayNext,
     ttsClickEnable,
@@ -314,11 +320,19 @@ interface IState {
     historyCanGoForward: boolean;
 
     printDialogOpen: boolean;
+
+    rsvpOpen: boolean;
+    rsvpLoading: boolean;
+    rsvpBlocks: RsvpBlock[];
+    rsvpStartParagraphIndex: number;
+    rsvpChapterKey: string;
+    rsvpPendingAdvance: boolean;
 }
 
 class Reader extends React.Component<IProps, IState> {
 
     private _ttsOrMoStateTimeout: NodeJS.Timeout | undefined;
+    private _rsvpAdvanceTimeout: NodeJS.Timeout | undefined;
 
     private fastLinkRef: React.RefObject<HTMLAnchorElement>;
     private refToolbar: React.RefObject<HTMLAnchorElement>;
@@ -363,6 +377,11 @@ class Reader extends React.Component<IProps, IState> {
         this.onKeyboardFocusToolbar = this.onKeyboardFocusToolbar.bind(this);
         this.onKeyboardFullScreen = this.onKeyboardFullScreen.bind(this);
         this.onKeyboardZenMode = this.onKeyboardZenMode.bind(this);
+        this.onKeyboardToggleFixation = this.onKeyboardToggleFixation.bind(this);
+        this.onKeyboardToggleRsvp = this.onKeyboardToggleRsvp.bind(this);
+        this.handleOpenRsvp = this.handleOpenRsvp.bind(this);
+        this.handleCloseRsvp = this.handleCloseRsvp.bind(this);
+        this.handleRsvpChapterEnd = this.handleRsvpChapterEnd.bind(this);
         this.onKeyboardInfo = this.onKeyboardInfo.bind(this);
         this.onKeyboardInfoWhereAmI = this.onKeyboardInfoWhereAmI.bind(this);
         this.onKeyboardInfoWhereAmISpeak = this.onKeyboardInfoWhereAmISpeak.bind(this);
@@ -437,6 +456,13 @@ class Reader extends React.Component<IProps, IState> {
             // doFocus: 1,
 
             printDialogOpen: false,
+
+            rsvpOpen: false,
+            rsvpLoading: false,
+            rsvpBlocks: [],
+            rsvpStartParagraphIndex: 0,
+            rsvpChapterKey: "",
+            rsvpPendingAdvance: false,
         };
 
         this.handleTTSPlay = this.handleTTSPlay.bind(this);
@@ -767,6 +793,19 @@ class Reader extends React.Component<IProps, IState> {
             }
         });
 
+        rsvpChapterTextListen((payload) => {
+            if (!this.state.rsvpOpen) {
+                return;
+            }
+            this.setState({
+                rsvpBlocks: payload.blocks || [],
+                rsvpStartParagraphIndex: payload.startParagraphIndex || 0,
+                rsvpChapterKey: payload.href || `${Date.now()}`,
+                rsvpLoading: false,
+                rsvpPendingAdvance: false,
+            });
+        });
+
         this.props.dispatchReaderTSXMountedAndPublicationIntoViewportLoaded();
     }
 
@@ -874,6 +913,11 @@ class Reader extends React.Component<IProps, IState> {
         //     this.resizeObserver.unobserve(this.mainElRef.current); // publication_viewport
         // }
 
+        rsvpChapterTextListen(undefined);
+        if (this._rsvpAdvanceTimeout) {
+            clearTimeout(this._rsvpAdvanceTimeout);
+            this._rsvpAdvanceTimeout = undefined;
+        }
         this.unregisterAllKeyboardListeners();
 
         window.removeEventListener("popstate", this.onPopState);
@@ -1237,6 +1281,7 @@ class Reader extends React.Component<IProps, IState> {
                         pdfAnnotationDraft={this.state.pdfAnnotationDraft}
                         savePdfAnnotation={this.savePdfAnnotationDraft}
                         cancelPdfAnnotation={this.cancelPdfAnnotationDraft}
+                        onOpenRsvp={this.handleOpenRsvp}
                     />
                     :
                     <div className={stylesReader.exitZen_container}>
@@ -1451,6 +1496,23 @@ class Reader extends React.Component<IProps, IState> {
                     onAccept={this.goToOpdsProgression}
                     onCancel={this.cancelOpdsProgression}
                 />
+                {this.state.rsvpOpen && (
+                    <RsvpOverlay
+                        isOpen={this.state.rsvpOpen}
+                        isLoading={this.state.rsvpLoading}
+                        blocks={this.state.rsvpBlocks}
+                        startParagraphIndex={this.state.rsvpStartParagraphIndex}
+                        chapterKey={this.state.rsvpChapterKey}
+                        theme={this.props.readerConfig.theme}
+                        wpm={this.props.readerConfig.rsvpWpm ?? readerConfigInitialState.rsvpWpm}
+                        chunkSize={this.props.readerConfig.rsvpChunkSize ?? readerConfigInitialState.rsvpChunkSize}
+                        orpHighlight={this.props.readerConfig.rsvpOrpHighlight ?? readerConfigInitialState.rsvpOrpHighlight}
+                        punctuationDelay={this.props.readerConfig.rsvpPunctuationDelay ?? readerConfigInitialState.rsvpPunctuationDelay}
+                        onUpdateConfig={(partial) => this.props.setConfig(partial)}
+                        onClose={this.handleCloseRsvp}
+                        onChapterEnd={this.handleRsvpChapterEnd}
+                    />
+                )}
                 </div>
             </>
         );
@@ -1564,6 +1626,14 @@ class Reader extends React.Component<IProps, IState> {
             true, // listen for key up (not key down)
             this.props.keyboardShortcuts.ToggleReaderZenMode,
             this.onKeyboardZenMode);
+        registerKeyboardListener(
+            true, // listen for key up (not key down)
+            this.props.keyboardShortcuts.ToggleFixationReading,
+            this.onKeyboardToggleFixation);
+        registerKeyboardListener(
+            true, // listen for key up (not key down)
+            this.props.keyboardShortcuts.ToggleRsvpReading,
+            this.onKeyboardToggleRsvp);
 
         registerKeyboardListener(
             true, // listen for key up (not key down)
@@ -1688,6 +1758,8 @@ class Reader extends React.Component<IProps, IState> {
         unregisterKeyboardListener(this.onKeyboardFocusToolbar);
         unregisterKeyboardListener(this.onKeyboardFullScreen);
         unregisterKeyboardListener(this.onKeyboardZenMode);
+        unregisterKeyboardListener(this.onKeyboardToggleFixation);
+        unregisterKeyboardListener(this.onKeyboardToggleRsvp);
         unregisterKeyboardListener(this.onKeyboardInfo);
         unregisterKeyboardListener(this.onKeyboardInfoWhereAmI);
         unregisterKeyboardListener(this.onKeyboardInfoWhereAmISpeak);
@@ -3231,8 +3303,36 @@ class Reader extends React.Component<IProps, IState> {
             ttsSkippabilityEnable(this.props.readerConfig.mediaOverlaysEnableSkippability);
 
             enablePageBreakMarginIndicators(this.props.readerConfig.enablePageBreakMarginIndicators);
+            if (!this.isFixedLayout() && !this.props.isAudioBook) {
+                const doEnableFixation =
+                    !!this.props.readerConfig.fixationReading &&
+                    this.props.ttsState === TTSStateEnum.STOPPED;
+                setFixationReading({
+                    doEnable: doEnableFixation,
+                    strength: this.props.readerConfig.fixationStrength ?? readerConfigInitialState.fixationStrength,
+                    saccade: this.props.readerConfig.fixationSaccade ?? readerConfigInitialState.fixationSaccade,
+                    opacity: this.props.readerConfig.fixationOpacity ?? readerConfigInitialState.fixationOpacity,
+                });
+            }
         }
         this.ttsOverlayEnableNeedsSync = false;
+
+        if (
+            this.state.rsvpOpen &&
+            this.state.rsvpPendingAdvance &&
+            locatorExtended?.locator?.href &&
+            locatorExtended.locator.href !== this.state.rsvpChapterKey
+        ) {
+            if (this._rsvpAdvanceTimeout) {
+                clearTimeout(this._rsvpAdvanceTimeout);
+            }
+            this._rsvpAdvanceTimeout = setTimeout(() => {
+                this._rsvpAdvanceTimeout = undefined;
+                if (this.state.rsvpOpen && this.state.rsvpPendingAdvance) {
+                    requestRsvpChapterText();
+                }
+            }, 150);
+        }
 
         this.saveReadingLocation(miniLocatorExtended);
 
@@ -3514,6 +3614,88 @@ class Reader extends React.Component<IProps, IState> {
             this.setState({ previousReaderConfigNoFootnotes: undefined });
         }
     }
+    private handleOpenRsvp() {
+        if (this.props.isPdf || this.props.isDivina || this.props.isAudioBook || this.isFixedLayout()) {
+            return;
+        }
+        if (this.props.mediaOverlaysState !== MediaOverlaysStateEnum.STOPPED) {
+            this.handleMediaOverlaysStop();
+        }
+        if (this.props.ttsState !== TTSStateEnum.STOPPED) {
+            this.handleTTSStop();
+        }
+        this.setState(
+            {
+                rsvpOpen: true,
+                rsvpLoading: true,
+                rsvpBlocks: [],
+                rsvpStartParagraphIndex: 0,
+                rsvpPendingAdvance: false,
+            },
+            () => {
+                const requested = requestRsvpChapterText();
+                if (!requested) {
+                    this.setState({ rsvpLoading: false });
+                }
+            },
+        );
+    }
+
+    private handleCloseRsvp(syncCssSelector?: string) {
+        if (this._rsvpAdvanceTimeout) {
+            clearTimeout(this._rsvpAdvanceTimeout);
+            this._rsvpAdvanceTimeout = undefined;
+        }
+        this.setState({
+            rsvpOpen: false,
+            rsvpLoading: false,
+            rsvpPendingAdvance: false,
+        });
+        if (syncCssSelector && !this.isFixedLayout()) {
+            navigateRsvpToSelector(syncCssSelector);
+        }
+    }
+
+    private handleRsvpChapterEnd() {
+        if (!this.state.rsvpOpen || this.props.isPdf || this.props.isDivina || this.props.isAudioBook || this.isFixedLayout()) {
+            return;
+        }
+        const currentHref = this.state.currentLocation?.locator?.href || this.state.rsvpChapterKey;
+        const spine = this.props.r2Publication?.Spine;
+        if (!spine || spine.length === 0) {
+            return;
+        }
+        const spineIdx = spine.findIndex((link) => link.Href === currentHref);
+        if (spineIdx < 0 || spineIdx >= spine.length - 1) {
+            return;
+        }
+        this.setState({ rsvpLoading: true, rsvpPendingAdvance: true });
+        this.navLeftOrRight_(false, true);
+    }
+
+    private onKeyboardToggleFixation() {
+        if (!this.state.shortcutEnable || this.state.rsvpOpen) {
+            return;
+        }
+        if (this.props.isPdf || this.props.isDivina || this.props.isAudioBook || this.isFixedLayout()) {
+            return;
+        }
+        this.props.setConfig({
+            fixationReading: !this.props.readerConfig.fixationReading,
+        });
+    }
+
+    private onKeyboardToggleRsvp() {
+        if (this.state.rsvpOpen) {
+            this.handleCloseRsvp();
+            return;
+        }
+        if (!this.state.shortcutEnable) {
+            return;
+        }
+        this.handleOpenRsvp();
+    }
+
     private handleTTSStop() {
         ttsClickEnable(false);
         ttsStop();

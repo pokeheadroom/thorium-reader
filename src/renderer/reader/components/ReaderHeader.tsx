@@ -59,6 +59,7 @@ import * as PrinterIcon from "readium-desktop/renderer/assets/icons/printer-icon
 import * as BackIcon from "readium-desktop/renderer/assets/icons/shelf-icon.svg";
 import * as AudioIcon from "readium-desktop/renderer/assets/icons/speaker-icon.svg";
 import * as SettingsIcon from "readium-desktop/renderer/assets/icons/textarea-icon.svg";
+import * as RsvpIcon from "readium-desktop/renderer/assets/icons/eyeglasses-icon.svg";
 import * as stylesPopoverDialog from "readium-desktop/renderer/assets/styles/components/popoverDialog.scss";
 import * as stylesPrint from "readium-desktop/renderer/assets/styles/components/print.scss";
 import * as stylesReaderHeader from "readium-desktop/renderer/assets/styles/components/readerHeader.scss";
@@ -179,6 +180,7 @@ interface IBaseProps extends TranslatorProps {
     pdfAnnotationDraft?: TPdfAnnotationDraftTransport | undefined;
     savePdfAnnotation?: (color: IColor, comment: string, drawType: TDrawType, tags: string[]) => void;
     cancelPdfAnnotation?: () => void;
+    onOpenRsvp?: () => void;
 }
 
 // IProps may typically extend:
@@ -1047,6 +1049,30 @@ export class ReaderHeader extends React.Component<IProps, IState> {
                         </li>
 
                         <BookmarkButton shortcutEnable={this.props.shortcutEnable} isOnSearch={this.props.isOnSearch} />
+
+                        {!this.props.isPdf && !this.props.isDivina && !isAudioBook && !this.props.ReaderSettingsProps.isFXL && this.props.onOpenRsvp ? (
+                            <li>
+                                <TooltipTrigger delay={TOOLTIP_HOVER_DELAY} closeDelay={0} trigger="hover">
+                                    <Focusable>
+                                        <button
+                                            className={stylesReader.menu_button}
+                                            onClick={() => this.props.onOpenRsvp?.()}
+                                            aria-label={__("reader.settings.readingAssistance.rsvp.open")}
+                                        >
+                                            <SVG ariaHidden={true} svg={RsvpIcon} />
+                                        </button>
+                                    </Focusable>
+                                    <ToolTippy
+                                        immediate={true}
+                                        placement="bottom"
+                                        label={__("reader.settings.readingAssistance.rsvp.open")}
+                                        tooltipkeyboardShortcuts={[this.props.keyboardShortcuts.ToggleRsvpReading]}
+                                        tooltipkeyboardShortcutsNames={[this.props.__("settings.keyboard.list.ToggleRsvpReading.name")]}
+                                        tooltipkeyboardShortcutsDescriptions={[this.props.__("settings.keyboard.list.ToggleRsvpReading.description")]}
+                                    />
+                                </TooltipTrigger>
+                            </li>
+                        ) : <></>}
 
                         <AnnotationButton
                             readerProps={this.props}

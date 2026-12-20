@@ -31,6 +31,7 @@ import { ReadingDisplayLayout } from "readium-desktop/renderer/reader/components
 import { ReadingDisplayCol } from "readium-desktop/renderer/reader/components/ReaderSettings/ReadingDisplayCol";
 import { ReadingDisplayAlign } from "readium-desktop/renderer/reader/components/ReaderSettings/ReadingDisplayAlign";
 import { ReadingDisplayCheckboxSettings } from "readium-desktop/renderer/reader/components/ReaderSettings/ReadingDisplayCheckboxSettings";
+import { ReadingAssistanceSettings } from "readium-desktop/renderer/reader/components/ReaderSettings/ReadingAssistanceSettings";
 import { DivinaSetReadingMode } from "readium-desktop/renderer/reader/components/ReaderSettings/DivinaSetReadingMode";
 import { PdfZoom } from "readium-desktop/renderer/reader/components/ReaderSettings/pdfZoom";
 import { AllowCustom } from "readium-desktop/renderer/reader/components/ReaderSettings/AllowCustom";
@@ -367,6 +368,9 @@ export const ReaderSettings: React.FC<IBaseProps> = (props) => {
                                 <AllowCustomContainer />
                                 </div>
                             </section>
+                            {isEpub && !props.isFXL && (
+                                <ReadingAssistanceSettings dockedMode={dockedMode} />
+                            )}
                         </TabPanelOrRegion>
                         <TabPanelOrRegion id="tab-display" focusId="readerSettings_tabs-tab-display" selectedKey={section} dockedMode={dockedMode} label={getOptionLabel("tab-display")} className={classNames("R2_CSS_CLASS__FORCE_NO_FOCUS_OUTLINE", stylesSettings.settings_tab)}>
                             {!isPdf && (

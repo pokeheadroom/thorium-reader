@@ -8,6 +8,8 @@
 import { rgbToHex } from "readium-desktop/common/rgb";
 import { HighlightDrawTypeNONE } from "@r2-navigator-js/electron/common/highlight";
 import { enablePageBreakMarginIndicators } from "@r2-navigator-js/electron/renderer/highlight";
+import { setFixationReading } from "@r2-navigator-js/electron/renderer/fixation";
+import { isAudiobookFn } from "readium-desktop/common/isManifestType";
 import { computeReadiumCssJsonMessage } from "readium-desktop/common/computeReadiumCssJsonMessage";
 import { takeSpawnEvery } from "readium-desktop/common/redux/sagas/takeSpawnEvery";
 
@@ -51,6 +53,32 @@ function* readerConfigChanged(action: readerActions.setConfig.TAction): SagaGene
 
     if (isNotNil(payload.enablePageBreakMarginIndicators)) {
         enablePageBreakMarginIndicators(payload.enablePageBreakMarginIndicators);
+    }
+
+    if (
+        isNotNil(payload.fixationReading) ||
+        isNotNil(payload.fixationStrength) ||
+        isNotNil(payload.fixationSaccade) ||
+        isNotNil(payload.fixationOpacity)
+    ) {
+        const readerInfo = yield* selectTyped((state: IReaderRootState) => state.reader.info);
+        const pubView = readerInfo?.publicationView;
+        const isAudio = readerInfo?.r2Publication ? isAudiobookFn(readerInfo.r2Publication) : false;
+        const isReflowableEpub =
+            !pubView?.isPDF &&
+            !pubView?.isDivina &&
+            !pubView?.isFixedLayoutPublication &&
+            !isAudio;
+        if (isReflowableEpub) {
+            const ttsState = yield* selectTyped((state: IReaderRootState) => state.reader.tts.state);
+            const doEnable = readerConfig.fixationReading && ttsState === TTSStateEnum.STOPPED;
+            setFixationReading({
+                doEnable,
+                strength: readerConfig.fixationStrength ?? readerConfigInitialState.fixationStrength,
+                saccade: readerConfig.fixationSaccade ?? readerConfigInitialState.fixationSaccade,
+                opacity: readerConfig.fixationOpacity ?? readerConfigInitialState.fixationOpacity,
+            });
+        }
     }
 
     if (isNotNil(payload.readerDockingMode)) {
