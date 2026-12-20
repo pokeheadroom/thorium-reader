@@ -23,3 +23,4 @@ export * from "./location";
 export * from "./readaloud";
 export * from "./media-overlays";
 export * from "./highlight";
+export * from "./fixation";

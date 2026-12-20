@@ -21,6 +21,11 @@ import { EpubCfiStringifier } from "../../common/colibrio-cfi/stringifier/EpubCf
 import { EpubCfiParser } from "../../common/colibrio-cfi/parser/EpubCfiParser";
 import { EpubCfiResolver } from "../../common/colibrio-cfi/resolver/EpubCfiResolver";
 import { getLanguage } from "../common/dom-text-utils";
+import {
+    isFixationActive,
+    resolveCleanChildOffsetToDom,
+    withUnwrappedFixationPreservingSelection,
+} from "../common/fixation";
 
 const IS_DEV = (process.env.NODE_ENV === "development" || process.env.NODE_ENV === "dev");
 
@@ -263,7 +268,20 @@ export function getCurrentSelectionInfo(
         return undefined;
     }
 
-    const tuple = convertRange(range, getCssSelector, /* computeElementCFI, */ computeElementXPath);
+    const runConvert = (targetRange: Range) => convertRange(targetRange, getCssSelector, /* computeElementCFI, */ computeElementXPath);
+    const tuple = isFixationActive(win.document)
+        ? withUnwrappedFixationPreservingSelection(win.document, (cleanRange) => {
+            _ignoreSelectionChangeEvent = true;
+            if (_selectionChangeTimeout !== undefined) {
+                win.clearTimeout(_selectionChangeTimeout);
+            }
+            _selectionChangeTimeout = win.setTimeout(() => {
+                _selectionChangeTimeout = undefined;
+                _ignoreSelectionChangeEvent = false;
+            }, 200);
+            return runConvert(cleanRange || range);
+        })
+        : runConvert(range);
     if (!tuple) {
         console.log("^^^ SELECTION RANGE INFO FAIL?!");
         return undefined;
@@ -725,22 +743,34 @@ export function convertRange(
 export function convertRangeInfo(documant: Document, rangeInfo: IRangeInfo):
     Range | undefined {
 
+    const fixationActive = isFixationActive(documant);
     const startElement = documant.querySelector(rangeInfo.startContainerElementCssSelector);
     if (!startElement) {
         console.log("^^^ convertRangeInfo NO START ELEMENT CSS SELECTOR?!", rangeInfo.startContainerElementCssSelector);
         return undefined;
     }
     let startContainer: Node = startElement;
+    let startOffset = rangeInfo.startOffset;
     if (rangeInfo.startContainerChildTextNodeIndex >= 0) {
-        if (rangeInfo.startContainerChildTextNodeIndex >= startElement.childNodes.length) {
-            // tslint:disable-next-line:max-line-length
-            console.log("^^^ convertRangeInfo rangeInfo.startContainerChildTextNodeIndex >= startElement.childNodes.length?!");
-            return undefined;
-        }
-        startContainer = startElement.childNodes[rangeInfo.startContainerChildTextNodeIndex];
-        if (startContainer.nodeType !== Node.TEXT_NODE) {
-            console.log("^^^ convertRangeInfo startContainer.nodeType !== Node.TEXT_NODE?!");
-            return undefined;
+        if (fixationActive) {
+            const resolved = resolveCleanChildOffsetToDom(startElement, rangeInfo.startContainerChildTextNodeIndex, rangeInfo.startOffset);
+            if (!resolved || resolved.node.nodeType !== Node.TEXT_NODE) {
+                console.log("^^^ convertRangeInfo fixation virtual start resolution failed?!");
+                return undefined;
+            }
+            startContainer = resolved.node;
+            startOffset = resolved.offset;
+        } else {
+            if (rangeInfo.startContainerChildTextNodeIndex >= startElement.childNodes.length) {
+                // tslint:disable-next-line:max-line-length
+                console.log("^^^ convertRangeInfo rangeInfo.startContainerChildTextNodeIndex >= startElement.childNodes.length?!");
+                return undefined;
+            }
+            startContainer = startElement.childNodes[rangeInfo.startContainerChildTextNodeIndex];
+            if (startContainer.nodeType !== Node.TEXT_NODE) {
+                console.log("^^^ convertRangeInfo startContainer.nodeType !== Node.TEXT_NODE?!");
+                return undefined;
+            }
         }
     }
     const endElement = documant.querySelector(rangeInfo.endContainerElementCssSelector);
@@ -749,20 +779,31 @@ export function convertRangeInfo(documant: Document, rangeInfo: IRangeInfo):
         return undefined;
     }
     let endContainer: Node = endElement;
+    let endOffset = rangeInfo.endOffset;
     if (rangeInfo.endContainerChildTextNodeIndex >= 0) {
-        if (rangeInfo.endContainerChildTextNodeIndex >= endElement.childNodes.length) {
-            // tslint:disable-next-line:max-line-length
-            console.log("^^^ convertRangeInfo rangeInfo.endContainerChildTextNodeIndex >= endElement.childNodes.length?!");
-            return undefined;
-        }
-        endContainer = endElement.childNodes[rangeInfo.endContainerChildTextNodeIndex];
-        if (endContainer.nodeType !== Node.TEXT_NODE) {
-            console.log("^^^ convertRangeInfo endContainer.nodeType !== Node.TEXT_NODE?!");
-            return undefined;
+        if (fixationActive) {
+            const resolved = resolveCleanChildOffsetToDom(endElement, rangeInfo.endContainerChildTextNodeIndex, rangeInfo.endOffset);
+            if (!resolved || resolved.node.nodeType !== Node.TEXT_NODE) {
+                console.log("^^^ convertRangeInfo fixation virtual end resolution failed?!");
+                return undefined;
+            }
+            endContainer = resolved.node;
+            endOffset = resolved.offset;
+        } else {
+            if (rangeInfo.endContainerChildTextNodeIndex >= endElement.childNodes.length) {
+                // tslint:disable-next-line:max-line-length
+                console.log("^^^ convertRangeInfo rangeInfo.endContainerChildTextNodeIndex >= endElement.childNodes.length?!");
+                return undefined;
+            }
+            endContainer = endElement.childNodes[rangeInfo.endContainerChildTextNodeIndex];
+            if (endContainer.nodeType !== Node.TEXT_NODE) {
+                console.log("^^^ convertRangeInfo endContainer.nodeType !== Node.TEXT_NODE?!");
+                return undefined;
+            }
         }
     }
 
-    return createOrderedRange(startContainer, rangeInfo.startOffset, endContainer, rangeInfo.endOffset);
+    return createOrderedRange(startContainer, startOffset, endContainer, endOffset);
 }
 
 function getCommonAncestorElement(node1: Node, node2: Node): Element | undefined {

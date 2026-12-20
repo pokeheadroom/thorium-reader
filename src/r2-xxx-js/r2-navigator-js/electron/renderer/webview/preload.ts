@@ -26,6 +26,7 @@ import {
     IEventPayload_R2_EVENT_AUDIO_SOUNDTRACK, IEventPayload_R2_EVENT_CAPTIONS,
     IEventPayload_R2_EVENT_CLIPBOARD_COPY, IEventPayload_R2_EVENT_DEBUG_VISUALS,
     IEventPayload_R2_EVENT_ENABLE_PAGE_BREAK_MARGIN_INDICATORS,
+    IEventPayload_R2_EVENT_FIXATION_READING,
     IEventPayload_R2_EVENT_FXL_CONFIGURE, IEventPayload_R2_EVENT_HIGHLIGHT_CREATE,
     IEventPayload_R2_EVENT_HIGHLIGHT_DRAW_MARGIN,
     IEventPayload_R2_EVENT_HIGHLIGHT_REMOVE, IEventPayload_R2_EVENT_HIGHLIGHT_REMOVE_ALL,
@@ -35,7 +36,10 @@ import {
     IEventPayload_R2_EVENT_MEDIA_OVERLAY_HIGHLIGHT, IEventPayload_R2_EVENT_MEDIA_OVERLAY_STARTSTOP,
     IEventPayload_R2_EVENT_MEDIA_OVERLAY_STATE,
     IEventPayload_R2_EVENT_PAGE_TURN, IEventPayload_R2_EVENT_READING_LOCATION,
-    IEventPayload_R2_EVENT_READIUMCSS, IEventPayload_R2_EVENT_SCROLLTO,
+    IEventPayload_R2_EVENT_READIUMCSS, IEventPayload_R2_EVENT_RSVP_CHAPTER_TEXT,
+    IEventPayload_R2_EVENT_RSVP_EXTRACT_CHAPTER, IEventPayload_R2_EVENT_RSVP_NAVIGATE_TO_SELECTOR,
+    IEventPayload_R2_EVENT_SCROLLTO,
+    IRsvpChapterBlock,
     IEventPayload_R2_EVENT_SHIFT_VIEW_X, IEventPayload_R2_EVENT_TTS_CLICK_ENABLE,
     IEventPayload_R2_EVENT_TTS_DO_NEXT_OR_PREVIOUS, IEventPayload_R2_EVENT_TTS_DO_PLAY,
     IEventPayload_R2_EVENT_TTS_HIGHLIGHT_STYLE,
@@ -47,6 +51,7 @@ import {
     IEventPayload_R2_EVENT_WEBVIEW_KEYDOWN, MediaOverlaysStateEnum, R2_EVENT_AUDIO_SOUNDTRACK, R2_EVENT_CAPTIONS,
     R2_EVENT_CLIPBOARD_COPY, R2_EVENT_DEBUG_VISUALS,
     R2_EVENT_ENABLE_PAGE_BREAK_MARGIN_INDICATORS,
+    R2_EVENT_FIXATION_READING,
     R2_EVENT_FOCUS_READING_LOC,
     R2_EVENT_FXL_CONFIGURE,
     R2_EVENT_HIGHLIGHT_CREATE,
@@ -57,7 +62,9 @@ import {
     R2_EVENT_LINK, R2_EVENT_LOCATOR_VISIBLE,
     R2_EVENT_MEDIA_OVERLAY_CLICK, R2_EVENT_MEDIA_OVERLAY_HIGHLIGHT,
     R2_EVENT_MEDIA_OVERLAY_STARTSTOP, R2_EVENT_MEDIA_OVERLAY_STATE, R2_EVENT_PAGE_TURN, R2_EVENT_PAGE_TURN_RES,
-    R2_EVENT_READING_LOCATION, R2_EVENT_READIUMCSS, R2_EVENT_SCROLLTO, R2_EVENT_SHIFT_VIEW_X,
+    R2_EVENT_READING_LOCATION, R2_EVENT_READIUMCSS,
+    R2_EVENT_RSVP_CHAPTER_TEXT, R2_EVENT_RSVP_EXTRACT_CHAPTER, R2_EVENT_RSVP_NAVIGATE_TO_SELECTOR,
+    R2_EVENT_SCROLLTO, R2_EVENT_SHIFT_VIEW_X,
     R2_EVENT_SHOW, R2_EVENT_TTS_CLICK_ENABLE, R2_EVENT_TTS_DO_NEXT, R2_EVENT_TTS_DO_PAUSE,
     R2_EVENT_TTS_DO_PLAY, R2_EVENT_TTS_DO_PREVIOUS, R2_EVENT_TTS_DO_RESUME, R2_EVENT_TTS_DO_STOP,
     R2_EVENT_TTS_HIGHLIGHT_STYLE,
@@ -134,6 +141,13 @@ import {
     readiumCSS,
 } from "./readium-css";
 import { clearCurrentSelection, convertRange, convertRangeInfo, getCurrentSelectionInfo, setSelectionChangeAction } from "./selection";
+import {
+    applyFixation,
+    isFixationActive,
+    mapNodeOffsetToClean,
+    removeFixation,
+    resolveCleanChildOffsetToDom,
+} from "../common/fixation";
 import { ReadiumElectronWebviewWindow } from "./state";
 import { convertTextFragmentToRanges, parseTextFragmentDirective } from "./textFragment";
 
@@ -212,6 +226,10 @@ win.READIUM2 = {
     ttsPlaybackRate: 1,
     ttsAndMediaOverlaysManualPlayNext: false,
     enablePageBreakMarginIndicators: false,
+    fixationReading: false,
+    fixationStrength: 3,
+    fixationSaccade: 1,
+    fixationOpacity: 1.0,
     ttsSkippabilityEnabled: false,
     ttsSentenceDetectionEnabled: true,
     // mediaOverlaysUseTTSHighlights: false,
@@ -2174,6 +2192,19 @@ function handleFocusInRaw(target: HTMLElement, _tabKeyDownEvent: KeyboardEvent |
 ipcRenderer.on(R2_EVENT_READIUMCSS, (_event: any, payload: IEventPayload_R2_EVENT_READIUMCSS) => {
     showHideContentMask(true, payload.isFixedLayout || win.READIUM2.isFixedLayout);
     readiumCSS(win.document, payload);
+    if (
+        win.READIUM2.fixationReading &&
+        !win.READIUM2.isFixedLayout &&
+        !win.READIUM2.isAudio &&
+        !_fixationSuspendedForTts &&
+        !isFixationActive(win.document)
+    ) {
+        applyFixation(win.document, {
+            strength: win.READIUM2.fixationStrength,
+            saccade: win.READIUM2.fixationSaccade,
+            opacity: win.READIUM2.fixationOpacity,
+        });
+    }
     recreateAllHighlights(win);
     showHideContentMask(false, payload.isFixedLayout || win.READIUM2.isFixedLayout);
 });
@@ -2218,6 +2249,10 @@ win.addEventListener("DOMContentLoaded", () => {
     win.READIUM2.ttsClickEnabled = false;
     win.READIUM2.ttsAndMediaOverlaysManualPlayNext = false;
     win.READIUM2.enablePageBreakMarginIndicators = false;
+    win.READIUM2.fixationReading = false;
+    win.READIUM2.fixationStrength = 3;
+    win.READIUM2.fixationSaccade = 1;
+    win.READIUM2.fixationOpacity = 1.0;
     win.READIUM2.ttsSkippabilityEnabled = false;
     win.READIUM2.ttsSentenceDetectionEnabled = true;
     win.READIUM2.ttsOverlayEnabled = false;
@@ -5391,7 +5426,35 @@ const notifyReadingLocationRaw = (userInteract?: boolean, ignoreMediaOverlays?: 
         range.setStart(win.READIUM2.lastClickedTextChar.textNode, startOffset);
         range.setEnd(win.READIUM2.lastClickedTextChar.textNode, startOffset + 1);
 
-        const tuple = convertRange(range, getCssSelector, /* computeCFI, */ computeXPath);
+        let tuple: ReturnType<typeof convertRange> = undefined;
+        if (isFixationActive(win.document)) {
+            const startCoord = mapNodeOffsetToClean(range.startContainer, range.startOffset);
+            const endCoord = mapNodeOffsetToClean(range.endContainer, range.endOffset);
+            const savedOpts = {
+                strength: win.READIUM2.fixationStrength,
+                saccade: win.READIUM2.fixationSaccade,
+                opacity: win.READIUM2.fixationOpacity,
+            };
+            removeFixation(win.document);
+            try {
+                if (startCoord && endCoord) {
+                    const s = resolveCleanChildOffsetToDom(startCoord.element, startCoord.childIndex, startCoord.textOffset);
+                    const e = resolveCleanChildOffsetToDom(endCoord.element, endCoord.childIndex, endCoord.textOffset);
+                    if (s && e) {
+                        const cleanRange = win.document.createRange();
+                        cleanRange.setStart(s.node, s.offset);
+                        cleanRange.setEnd(e.node, e.offset);
+                        tuple = convertRange(cleanRange, getCssSelector, /* computeCFI, */ computeXPath);
+                    }
+                }
+            } finally {
+                if (win.READIUM2.fixationReading && !win.READIUM2.isFixedLayout && !_fixationSuspendedForTts) {
+                    applyFixation(win.document, savedOpts);
+                }
+            }
+        } else {
+            tuple = convertRange(range, getCssSelector, /* computeCFI, */ computeXPath);
+        }
         if (tuple) {
             const rangeInfo = tuple[0];
             const textInfo = tuple[1];
@@ -5489,9 +5552,152 @@ const notifyReadingLocationDebouncedImmediate = debounce((userInteract?: boolean
     notifyReadingLocationRaw(userInteract, ignoreMediaOverlays);
 }, 250, { immediate: true });
 
+let _fixationSuspendedForTts = false;
+
+const RSVP_BLOCK_SELECTOR = "p, h1, h2, h3, h4, h5, h6, li, blockquote, dt, dd, figcaption, td, th, div";
+const RSVP_NESTED_BLOCK_SELECTOR = "p, h1, h2, h3, h4, h5, h6, li, blockquote, dt, dd, figcaption, td, th, div, table, ul, ol, section, article";
+
+const isElementHiddenForRsvp = (el: Element): boolean => {
+    let current: Element | null = el;
+    while (current && current !== win.document.documentElement) {
+        const tag = current.tagName?.toUpperCase() || "";
+        if (
+            tag === "SCRIPT" ||
+            tag === "STYLE" ||
+            tag === "NOSCRIPT" ||
+            tag === "SVG" ||
+            tag === "MATH" ||
+            tag === "PRE" ||
+            tag === "CODE" ||
+            tag === "TEMPLATE"
+        ) {
+            return true;
+        }
+        if (current.hasAttribute("hidden") || current.getAttribute("aria-hidden") === "true") {
+            return true;
+        }
+        if (current.id === "r2-dialog-popup" || current.id === "r2-tts-popup" || current.id === "r2-popup-dialog") {
+            return true;
+        }
+        const style = win.getComputedStyle(current);
+        if (style.display === "none" || style.visibility === "hidden") {
+            return true;
+        }
+        current = current.parentElement;
+    }
+    return false;
+};
+
+const extractCleanTextForRsvp = (el: Element): string => {
+    const walker = win.document.createTreeWalker(el, NodeFilter.SHOW_TEXT, {
+        acceptNode(node: Node): number {
+            let p = node.parentElement;
+            while (p && p !== el) {
+                const tag = p.tagName?.toUpperCase() || "";
+                if (tag === "RT" || tag === "RP" || tag === "SCRIPT" || tag === "STYLE" || tag === "SVG" || tag === "MATH") {
+                    return NodeFilter.FILTER_REJECT;
+                }
+                p = p.parentElement;
+            }
+            return NodeFilter.FILTER_ACCEPT;
+        },
+    });
+    const parts: string[] = [];
+    let current = walker.nextNode();
+    while (current) {
+        if (current.nodeValue) {
+            parts.push(current.nodeValue);
+        }
+        current = walker.nextNode();
+    }
+    return parts.join("").replace(/\s+/g, " ").trim();
+};
+
+const extractRsvpChapterBlocks = (
+    startElementSelector?: string,
+): { blocks: IRsvpChapterBlock[]; startParagraphIndex: number } => {
+    const blocks: IRsvpChapterBlock[] = [];
+    if (!win.document?.body) {
+        return { blocks, startParagraphIndex: 0 };
+    }
+
+    let startTarget: Element | null = null;
+    if (startElementSelector) {
+        try {
+            startTarget = win.document.querySelector(startElementSelector);
+        } catch (_err) {
+            startTarget = null;
+        }
+    }
+
+    const candidates = Array.from(win.document.body.querySelectorAll(RSVP_BLOCK_SELECTOR));
+    let startParagraphIndex = -1;
+    let firstVisibleIndex = -1;
+    const viewportWidth = win.innerWidth || 0;
+    const viewportHeight = win.innerHeight || 0;
+
+    for (const el of candidates) {
+        if (isElementHiddenForRsvp(el)) {
+            continue;
+        }
+        const tag = el.tagName?.toUpperCase() || "";
+        // Avoid duplicating container text when nested block elements exist.
+        if ((tag === "DIV" || tag === "BLOCKQUOTE" || tag === "LI" || tag === "TD" || tag === "TH") && el.querySelector(RSVP_NESTED_BLOCK_SELECTOR)) {
+            continue;
+        }
+        const text = extractCleanTextForRsvp(el);
+        if (!text) {
+            continue;
+        }
+        const paragraphIndex = blocks.length;
+        let cssSelector: string | undefined;
+        try {
+            cssSelector = getCssSelector(el);
+        } catch (_err) {
+            cssSelector = undefined;
+        }
+        blocks.push({ text, paragraphIndex, cssSelector });
+
+        if (startParagraphIndex === -1 && startTarget) {
+            if (el === startTarget || startTarget.contains(el) || el.contains(startTarget)) {
+                startParagraphIndex = paragraphIndex;
+            }
+        }
+        if (firstVisibleIndex === -1 && viewportWidth > 0 && viewportHeight > 0) {
+            const rect = el.getBoundingClientRect();
+            if (
+                rect.width > 0 &&
+                rect.height > 0 &&
+                rect.bottom > 0 &&
+                rect.right > 0 &&
+                rect.top < viewportHeight &&
+                rect.left < viewportWidth
+            ) {
+                firstVisibleIndex = paragraphIndex;
+            }
+        }
+    }
+
+    // Fallback for unstructured EPUB chapters containing bare body text.
+    if (blocks.length === 0) {
+        const bodyText = extractCleanTextForRsvp(win.document.body);
+        if (bodyText) {
+            blocks.push({ text: bodyText, paragraphIndex: 0, cssSelector: "body" });
+        }
+    }
+
+    const resolvedStart = startParagraphIndex >= 0 ? startParagraphIndex : (firstVisibleIndex >= 0 ? firstVisibleIndex : 0);
+    return { blocks, startParagraphIndex: resolvedStart };
+};
+
 if (!win.READIUM2.isAudio) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ipcRenderer.on(R2_EVENT_TTS_DO_PLAY, (_event: any, payload: IEventPayload_R2_EVENT_TTS_DO_PLAY) => {
+        if (isFixationActive(win.document)) {
+            _fixationSuspendedForTts = true;
+            removeFixation(win.document);
+            recreateAllHighlightsRaw(win);
+        }
         const rootElement = win.document.querySelector(payload.rootElement);
         const startElement = payload.startElement ? win.document.querySelector(payload.startElement) : null;
 
@@ -5571,6 +5777,17 @@ if (!win.READIUM2.isAudio) {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     ipcRenderer.on(R2_EVENT_TTS_DO_STOP, (_event: any) => {
         ttsStop();
+        if (_fixationSuspendedForTts) {
+            _fixationSuspendedForTts = false;
+            if (win.READIUM2.fixationReading && !win.READIUM2.isFixedLayout) {
+                applyFixation(win.document, {
+                    strength: win.READIUM2.fixationStrength,
+                    saccade: win.READIUM2.fixationSaccade,
+                    opacity: win.READIUM2.fixationOpacity,
+                });
+                recreateAllHighlightsRaw(win);
+            }
+        }
     });
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -5616,6 +5833,79 @@ if (!win.READIUM2.isAudio) {
             // recreateAllHighlightsRaw(win);
             invalidatePageBreakMarginIndicators();
     });
+
+    ipcRenderer.on(
+        R2_EVENT_FIXATION_READING,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (_event: any, payload: IEventPayload_R2_EVENT_FIXATION_READING) => {
+            win.READIUM2.fixationReading = payload.doEnable;
+            win.READIUM2.fixationStrength = payload.strength;
+            win.READIUM2.fixationSaccade = payload.saccade;
+            win.READIUM2.fixationOpacity = payload.opacity;
+
+            if (win.READIUM2.isFixedLayout || win.READIUM2.isAudio) {
+                return;
+            }
+            if (payload.doEnable && _fixationSuspendedForTts) {
+                _fixationSuspendedForTts = false;
+            }
+
+            if (payload.doEnable) {
+                applyFixation(win.document, {
+                    strength: payload.strength,
+                    saccade: payload.saccade,
+                    opacity: payload.opacity,
+                });
+            } else {
+                removeFixation(win.document);
+            }
+
+            recreateAllHighlightsRaw(win);
+
+            // Re-anchor viewport to current reading position after reflow changes.
+            if (win.READIUM2.locationHashOverride) {
+                scrollElementIntoView(win.READIUM2.locationHashOverride, false, false, undefined);
+            }
+            notifyReadingLocationDebounced();
+        },
+    );
+
+    ipcRenderer.on(
+        R2_EVENT_RSVP_EXTRACT_CHAPTER,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (_event: any, payload: IEventPayload_R2_EVENT_RSVP_EXTRACT_CHAPTER) => {
+            if (win.READIUM2.isFixedLayout || win.READIUM2.isAudio) {
+                return;
+            }
+            const { blocks, startParagraphIndex } = extractRsvpChapterBlocks(payload?.startElement);
+            const res: IEventPayload_R2_EVENT_RSVP_CHAPTER_TEXT = {
+                href: "",
+                blocks,
+                startParagraphIndex,
+            };
+            ipcRenderer.sendToHost(R2_EVENT_RSVP_CHAPTER_TEXT, res);
+        },
+    );
+
+    ipcRenderer.on(
+        R2_EVENT_RSVP_NAVIGATE_TO_SELECTOR,
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (_event: any, payload: IEventPayload_R2_EVENT_RSVP_NAVIGATE_TO_SELECTOR) => {
+            if (!payload?.cssSelector || !win.document) {
+                return;
+            }
+            try {
+                const el = win.document.querySelector(payload.cssSelector);
+                if (el) {
+                    win.READIUM2.locationHashOverride = el;
+                    scrollElementIntoView(el, true, false, undefined);
+                    notifyReadingLocationDebounced();
+                }
+            } catch (_err) {
+                // ignore invalid selector
+            }
+        },
+    );
     ipcRenderer.on(R2_EVENT_TTS_MEDIAOVERLAYS_MANUAL_PLAY_NEXT,
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
         (_event: any, payload: IEventPayload_R2_EVENT_TTS_MEDIAOVERLAYS_MANUAL_PLAY_NEXT) => {

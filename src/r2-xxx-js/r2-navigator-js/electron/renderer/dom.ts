@@ -28,6 +28,7 @@ import {
     R2_EVENT_WEBVIEW_KEYUP,
     R2_EVENT_IMAGE_CLICK, IEventPayload_R2_EVENT_IMAGE_CLICK,
     ENABLE_NAVIGATOR_R2_EVENT_IMAGE_CLICK,
+    R2_EVENT_TTS_IS_STOPPED,
 } from "../common/events";
 import { READIUM_CSS_URL_PATH } from "../common/readium-css-settings";
 import {
@@ -36,6 +37,7 @@ import {
 import { ENABLE_EXTRA_COLUMN_SHIFT_METHOD, WebViewSlotEnum } from "../common/styles";
 import { URL_PARAM_DEBUG_VISUALS } from "./common/url-params";
 import { enablePageBreakMarginIndicators, highlightsHandleIpcMessage } from "./highlight";
+import { rsvpHandleIpcMessage, setFixationReading } from "./fixation";
 import {
     LocatorExtended, getCurrentReadingLocation, handleLinkLocator, keyboardFocusRequest, locationHandleIpcMessage,
     setWebViewStyle, shiftWebview,
@@ -368,6 +370,12 @@ function createWebViewInternal(READIUM2: IReadiumElectronWebviewState, preloadSc
             mediaOverlaysUseTTSHighlights(win.READIUM2.mediaOverlaysUseTTSHighlights);
             ttsAndMediaOverlaysManualPlayNext(win.READIUM2.ttsAndMediaOverlaysManualPlayNext);
             enablePageBreakMarginIndicators(win.READIUM2.enablePageBreakMarginIndicators);
+            setFixationReading({
+                doEnable: win.READIUM2.fixationReading,
+                strength: win.READIUM2.fixationStrength,
+                saccade: win.READIUM2.fixationSaccade,
+                opacity: win.READIUM2.fixationOpacity,
+            });
             ttsSkippabilityEnable(win.READIUM2.ttsSkippabilityEnabled);
             ttsOverlayEnable(win.READIUM2.ttsOverlayEnabled);
             // fixedLayoutZoomPercent(win.READIUM2.fixedLayoutZoomPercent);
@@ -499,10 +507,19 @@ function createWebViewInternal(READIUM2: IReadiumElectronWebviewState, preloadSc
             !ttsHandleIpcMessage(event.channel, event.args, webview) &&
             !locationHandleIpcMessage(event.channel, event.args, webview) &&
             !mediaOverlaysHandleIpcMessage(event.channel, event.args, webview) &&
-            !soundtrackHandleIpcMessage(event.channel, event.args, webview)) {
+            !soundtrackHandleIpcMessage(event.channel, event.args, webview) &&
+            !rsvpHandleIpcMessage(event.channel, event.args, webview)) {
 
             debug("webview ipc-message");
             debug(event.channel);
+        }
+        if (event.channel === R2_EVENT_TTS_IS_STOPPED && win.READIUM2?.fixationReading && !webview.READIUM2?.isFixedLayout) {
+            setFixationReading({
+                doEnable: win.READIUM2.fixationReading,
+                strength: win.READIUM2.fixationStrength,
+                saccade: win.READIUM2.fixationSaccade,
+                opacity: win.READIUM2.fixationOpacity,
+            });
         }
     });
 
@@ -692,6 +709,10 @@ export function installNavigatorDOM(
         ttsPlaybackRate: 1,
         ttsAndMediaOverlaysManualPlayNext: false,
         enablePageBreakMarginIndicators: false,
+        fixationReading: false,
+        fixationStrength: 3,
+        fixationSaccade: 1,
+        fixationOpacity: 1.0,
         ttsSkippabilityEnabled: false,
         ttsSentenceDetectionEnabled: true,
         mediaOverlaysUseTTSHighlights: false,

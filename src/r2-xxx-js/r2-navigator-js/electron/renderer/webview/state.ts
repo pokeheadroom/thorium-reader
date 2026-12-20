@@ -54,6 +54,11 @@ export interface IReadiumElectronWebviewWindowState {
 
     enablePageBreakMarginIndicators: boolean;
 
+    fixationReading: boolean;
+    fixationStrength: number;
+    fixationSaccade: number;
+    fixationOpacity: number;
+
     ttsHighlightStyle: number;
     ttsHighlightColor: IColor | undefined;
     ttsHighlightStyle_WORD: number | undefined;
@@ -124,6 +129,11 @@ export interface IReadiumElectronBrowserWindow {
     ttsAndMediaOverlaysManualPlayNext: boolean;
 
     enablePageBreakMarginIndicators: boolean;
+
+    fixationReading: boolean;
+    fixationStrength: number;
+    fixationSaccade: number;
+    fixationOpacity: number;
 
     ttsHighlightStyle: number;
     ttsHighlightColor: IColor | undefined;

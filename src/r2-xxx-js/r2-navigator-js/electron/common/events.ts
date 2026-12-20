@@ -497,3 +497,46 @@ export interface IEventPayload_R2_EVENT_CLIPBOARD_COPY { // CliboardEvent
     txt: string;
     locator: IEventPayload_R2_EVENT_READING_LOCATION | undefined;
 }
+
+// in RENDERER: webview.send()
+// in WEBVIEW: ipcRenderer.on()
+export const R2_EVENT_FIXATION_READING = "R2_EVENT_FIXATION_READING";
+// tslint:disable-next-line:class-name
+export interface IEventPayload_R2_EVENT_FIXATION_READING {
+    doEnable: boolean;
+    strength: number;
+    saccade: number;
+    opacity: number;
+}
+
+// in RENDERER: webview.send()
+// in WEBVIEW: ipcRenderer.on()
+export const R2_EVENT_RSVP_EXTRACT_CHAPTER = "R2_EVENT_RSVP_EXTRACT_CHAPTER";
+// tslint:disable-next-line:class-name
+export interface IEventPayload_R2_EVENT_RSVP_EXTRACT_CHAPTER {
+    startElement?: string;
+}
+
+export interface IRsvpChapterBlock {
+    text: string;
+    paragraphIndex: number;
+    cssSelector?: string;
+}
+
+// in WEBVIEW: ipcRenderer.sendToHost()
+// in RENDERER: webview.addEventListener("ipc-message")
+export const R2_EVENT_RSVP_CHAPTER_TEXT = "R2_EVENT_RSVP_CHAPTER_TEXT";
+// tslint:disable-next-line:class-name
+export interface IEventPayload_R2_EVENT_RSVP_CHAPTER_TEXT {
+    href: string;
+    blocks: IRsvpChapterBlock[];
+    startParagraphIndex: number;
+}
+
+// in RENDERER: webview.send()
+// in WEBVIEW: ipcRenderer.on()
+export const R2_EVENT_RSVP_NAVIGATE_TO_SELECTOR = "R2_EVENT_RSVP_NAVIGATE_TO_SELECTOR";
+// tslint:disable-next-line:class-name
+export interface IEventPayload_R2_EVENT_RSVP_NAVIGATE_TO_SELECTOR {
+    cssSelector: string;
+}
